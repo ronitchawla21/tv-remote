@@ -45,6 +45,8 @@
   .steps li{padding:5px 6px;border-radius:8px;display:flex;gap:8px;color:var(--mut)}
   .steps li .ic{width:18px;text-align:center;flex:none}
   .steps li.done{color:#7ee787} .steps li.active{background:#1f2a3a;color:var(--fg);font-weight:600}
+  .steps li.sent{color:#d6b35c} .steps li.fail{color:#ff7b72} .steps li .why{font-size:12px;opacity:.75;margin-left:4px}
+  #checksTxt a{color:#58a6ff} #smartHelp textarea{width:100%;height:70px;font-size:11px;background:#0d1117;color:var(--fg);border:1px solid #30363d;border-radius:8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chip{font-size:12px;padding:7px 10px;border-radius:20px;background:var(--btn);font-weight:500}
   .toggles{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
@@ -66,6 +68,18 @@
     <button class="pri" id="connectBtn" style="padding:10px 14px">Connect</button>
   </div>
   <div class="status"><div class="dot" id="dot"></div><span id="statusTxt">Not connected</span></div>
+  <div class="hint" id="checksTxt"></div>
+  <div class="hint hide" id="smartHelp">
+    <b>Turn on app checks</b> (one-time setup). The TV only tells a page which app is open when the page runs from the TV's own address.
+    <ol style="margin:6px 0 6px 18px;padding:0">
+      <li>Tap <b>Copy</b> below.</li>
+      <li>In Chrome, bookmark any page (⋮ → ☆), then edit that bookmark: name it <b>tvsmart</b> and paste the copied text as its URL.</li>
+      <li>Open <a id="smartTvLink" target="_blank" rel="noopener">the TV's page</a>, tap the address bar, type <b>tvsmart</b> and tap the ★ tvsmart suggestion.</li>
+      <li>The remote opens there with app checks on. Choose <b>Allow</b> on the TV once more.</li>
+    </ol>
+    <textarea id="smartCode" readonly></textarea>
+    <button id="smartCopy" style="margin-top:6px;padding:8px 12px">Copy</button>
+  </div>
   <div class="hint hide" id="certHint">
     Secure port blocked by the TV's self-signed certificate. Open
     <a id="certLink" target="_blank" rel="noopener">this link</a>, tap <b>Advanced → Proceed</b>, then come back and tap Connect.
@@ -107,6 +121,8 @@
       <button data-ans="retry">↻ Try that again</button>
       <button data-ans="universal">🔍 Use Samsung search</button>
       <button data-ans="cancel">✕ Stop</button>
+      <button class="hide" id="askPhone" data-ans="phone">📱 Search on my phone</button>
+      <button class="hide" id="askForce" data-ans="force">⌨ Type anyway</button>
     </div>
     <div class="hint">Not quite there? Use the arrows below, or say "up", "left", "select", then say "yes".</div>
     <div class="dpad" style="max-width:220px">
@@ -312,6 +328,8 @@ function findApp(t){
 
 function cleanTitle(s){
   s=" "+s+" ";
+  var sf=s.match(/ (?:and |then )?(?:search(?: for)?|look(?:ing)? (?:for|up)|find) (.+) $/);
+  if(sf&&sf.index>0) s=" "+sf[1]+" ";
   s=s.replace(/ (please|for me|right now|now|thanks|thank you) $/," ");
   s=s.replace(/ (please|for me|right now|now|thanks|thank you) $/," ");
   s=s.replace(/^ (a |some )?(videos?|clips?) (of|about|on) /," ");
@@ -331,6 +349,8 @@ function parseReply(raw){
   if(/^(cancel|stop|never mind|nevermind|forget it|quit|abort)$/.test(t)) return "cancel";
   if(/^(again|retry|try again|redo|repeat|one more time|do it again)$/.test(t)) return "retry";
   if(/(samsung search|universal search|search everywhere|use samsung|use search)/.test(t)) return "universal";
+  if(/^(type (it )?anyway|try (typing )?anyway|anyway|type it)$/.test(t)) return "force";
+  if(/\b(phone|cast|mobile)\b/.test(t)) return "phone";
   if(/^(no|nope|nah|wrong|not yet|it didnt|it is not|its not|i dont see it|no it isnt|no its not)$/.test(t)) return "no";
   return null;
 }
@@ -613,7 +633,8 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
   /* ================= TV CONNECTION ================= */
   var NAME = btoa("Ronit Voice Remote"), ws=null, connected=false;
   function status(state, txt){ $("dot").className="dot"+(state==="on"?" on":state==="wait"?" wait":""); $("statusTxt").textContent=txt; }
-  $("ip").value = store.get("tv_ip") || "192.168.1.66";
+  $("ip").value = (location.port==="8002"&&/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)) ? location.hostname : (store.get("tv_ip") || "192.168.1.66");
+  $("smartTvLink").href="https://"+$("ip").value+":8002/api/v2/";
 
   function open(secure){
     var ip=$("ip").value.trim();
@@ -643,6 +664,10 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
         if(d.data&&d.data.token){ store.set("tv_token_"+ip,d.data.token); log("pairing token saved"); }
         $("certHint").classList.add("hide");
         status("on","Connected to "+ip+(secure?" (secure)":""));
+        canRead=null; checks(); appState(APPS.youtube.id).then(checks);
+      } else if(d.event==="ms.remote.imeStart"){ IME.open=true; IME.text=""; IME.t=Date.now(); IME.seen=true; log("TV keyboard opened");
+      } else if(d.event==="ms.remote.imeUpdate"){ IME.open=true; IME.text=decodeIme(d.data); IME.t=Date.now(); IME.seen=true; log("TV keyboard shows \""+IME.text+"\"");
+      } else if(d.event==="ms.remote.imeEnd"){ IME.open=false; IME.t=Date.now(); log("TV keyboard closed");
       } else if(d.event==="ms.channel.unauthorized"){
         clearTimeout(timer);
         status("off","TV denied access. TV: Settings › General › External Device Manager › Device Connection Manager — allow this device, then Connect.");
@@ -651,7 +676,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
     sock.onerror=function(){ log("socket error"); };
     sock.onclose=function(){
       clearTimeout(timer); var was=connected; connected=false;
-      if(was){ status("off","Disconnected — tap Connect"); return; }
+      if(was){ status("off","Disconnected — tap Connect"); checks(); return; }
       fallback(secure);
     };
   }
@@ -688,6 +713,61 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       log("→ text \""+t+"\""); return true;
     }
     return false;
+  }
+
+  /* ================= SMART CHECKS (what the TV reports back) ================= */
+  // 1) Keyboard events on the socket: the TV says when its own on-screen keyboard opens,
+  //    what text is in it, and when it closes. Apps with their own keyboard (YouTube, Netflix) send nothing.
+  // 2) App status over the TV's web API: running / visible. Readable only when this page
+  //    runs from https://<tv>:8002 (the TV sends no CORS headers).
+  var IME={open:false,text:"",t:0,seen:false}, canRead=null;
+  function decodeIme(x){ if(x==null) return ""; x=String(x); try{ return decodeURIComponent(escape(atob(x))); }catch(e){ return x; } }
+  function squash(x){ return String(x||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,""); }
+  function sameText(shown,want){ var a=squash(shown),b=squash(want); return !!b&&(a===b||a.indexOf(b)>=0); }
+  async function waitFor(fn,ms){ var end=Date.now()+ms; while(Date.now()<end){ if(cancelled) return false; if(fn()) return true; await sleep(100); } return !!fn(); }
+  function tvBase(){ var ip=$("ip").value.trim(); return (location.hostname===ip&&location.port==="8002")?"":"https://"+ip+":8002"; }
+  async function appState(id){
+    if(canRead===false) return null;
+    try{ var r=await fetch(tvBase()+"/api/v2/applications/"+id,{cache:"no-store"}); var j=await r.json(); canRead=true; return j; }
+    catch(e){ canRead=false; checks(); return null; }
+  }
+  async function appVisible(appKey,ms){
+    var a=APPS[appKey], end=Date.now()+ms;
+    while(Date.now()<end){ if(cancelled) return null; var st=await appState(a.id); if(st===null) return null; if(st.visible) return true; await sleep(700); }
+    return false;
+  }
+  function checks(){
+    var el=$("checksTxt"); if(!el) return;
+    if(!connected){ el.textContent=""; return; }
+    if(canRead) el.innerHTML="✓ Smart checks on: I can see which app is open and what's typed in the TV's search box.";
+    else if(canRead===false) el.innerHTML="Smart checks: I can see what's typed in the TV's search box, but not which app is open. <a href='#' id='smartHowLink'>Turn on app checks</a>";
+    else el.textContent="Smart checks: testing…";
+    var l=$("smartHowLink"); if(l) l.onclick=function(e){ e.preventDefault(); $("smartHelp").classList.toggle("hide"); };
+  }
+  (function(){
+    var code="javascript:(function(){fetch('https://ronitchawla21.github.io/tv-remote/?v='+Date.now()).then(function(r){return r.text()}).then(function(t){document.open();document.write(t);document.close()})})()";
+    $("smartCode").value=code;
+    $("smartCopy").onclick=function(){ try{ navigator.clipboard.writeText(code).then(function(){ $("smartCopy").textContent="Copied ✓"; }); }catch(e){ $("smartCode").select(); document.execCommand("copy"); $("smartCopy").textContent="Copied ✓"; } };
+  })();
+  function sendString(t){ return send({method:"ms.remote.control",params:{Cmd:btoa(unescape(encodeURIComponent(t))),DataOfCmd:"base64",TypeOfRemote:"SendInputString"}}); }
+  function sendEnd(){ return send({method:"ms.remote.control",params:{TypeOfRemote:"SendInputEnd"}}); }
+  // Type, then read back what the TV's keyboard shows. Result: ok | mismatch | noime
+  async function typeVerified(t){
+    if(!IME.open) await waitFor(function(){ return IME.open; },2500);
+    if(!IME.open) return {r:"noime"};
+    for(var n=0;n<2;n++){
+      var before=IME.t; sendString(t); log("→ text \""+t+"\" (checking)");
+      if(await waitFor(function(){ return IME.t>before&&sameText(IME.text,t); },3000)){ log("✓ TV shows \""+IME.text+"\""); await sleep(300); sendEnd(); return {r:"ok"}; }
+    }
+    return {r:"mismatch",shown:IME.text};
+  }
+  var SEARCH_URL={youtube:"https://www.youtube.com/results?search_query=",netflix:"https://www.netflix.com/search?q=",prime:"https://www.amazon.com/s?i=instant-video&k=",
+    appletv:"https://tv.apple.com/search?term=",hulu:"https://www.hulu.com/search?q=",tubi:"https://tubitv.com/search/",spotify:"https://open.spotify.com/search/"};
+  function openOnPhone(app,title){
+    var url=(SEARCH_URL[app]||"https://www.google.com/search?q=watch+")+encodeURIComponent(title);
+    var w=null; try{ w=window.open(url,"_blank","noopener"); }catch(e){}
+    $("heard").innerHTML='<a href="'+url+'" target="_blank" rel="noopener" style="color:#58a6ff;font-weight:600">📱 Open “'+esc(title)+'” on your phone ↗</a> — then tap Cast to send it to the TV.';
+    return url;
   }
 
   /* ================= SPEECH OUT ================= */
@@ -759,17 +839,16 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       s.push({t:"key",k:"KEY_LEFT",n:12,label:"Move to the left end of the bar"});
       s.push({t:"key",k:"KEY_RIGHT",n:2,label:"Move to the 🔍 Search icon"});
       s.push({t:"key",k:"KEY_ENTER",label:"Open Samsung search"});
-      s.push({t:"wait",ms:1800});
-      s.push({t:"ask",q:"Is the Samsung search box open?"});
-      s.push({t:"type",label:"Type “"+title+"”"});
+      s.push({t:"wait",ms:1200});
+      s.push({t:"type",label:"Type “"+title+"” and check it on the TV"});
       s.push({t:"wait",ms:2500});
-      s.push({t:"nav",q:"Results for “"+title+"” should be showing from all your apps. Tell me where to go — say down, right, then select."});
+      s.push({t:"nav",q:"Results from all your apps should be showing. Say down or right to pick one, then select."});
       return s;
     }
     var a=APPS[app];
     s.push({t:"launch",label:"Open "+a.name});
     s.push({t:"wait",ms:a.wait,label:"Wait for "+a.name+" to load"});
-    s.push({t:"ask",q:a.profile?"If "+a.name+" asks who's watching, pick your profile. Is "+a.name+" on its home screen?":"Is "+a.name+" open on its home screen?"});
+    s.push({t:"ask",home:true,q:a.profile?"If "+a.name+" asks who's watching, pick your profile. Is "+a.name+" on its home screen?":"Is "+a.name+" open on its home screen?"});
     var custom=customRecipe(app);
     if(custom&&custom.length){
       custom.forEach(function(k){ s.push({t:"key",k:k,label:"Your saved step: "+k.replace("KEY_","").toLowerCase()}); if(k==="KEY_ENTER") s.push({t:"wait",ms:900}); });
@@ -779,11 +858,10 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       s.push({t:"key",k:"KEY_UP",n:8,label:"Move up to Search"});
       s.push({t:"key",k:"KEY_ENTER",label:"Open Search"});
     }
-    s.push({t:"wait",ms:1600});
-    s.push({t:"ask",q:"Is "+a.name+"'s search screen open? If not, steer there with the arrows, then say yes."});
-    s.push({t:"type",label:"Type “"+title+"”"});
+    s.push({t:"wait",ms:1200});
+    s.push({t:"type",label:"Type “"+title+"” and check it on the TV"});
     s.push({t:"wait",ms:2200});
-    s.push({t:"nav",q:"Results for “"+title+"” should be up. If the text didn't appear, say “type again”. Otherwise say down or right to pick it, then select."});
+    s.push({t:"nav",q:"Say down or right to pick a result, then select."});
     return s;
   }
   function renderSteps(){
@@ -791,8 +869,15 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       if(st.t==="wait") return "";
       var label=st.label||(st.t==="ask"?"Check with you: "+st.q:st.t==="nav"?"Help you pick it and play":"");
       var cls=i<plan.idx?"done":i===plan.idx?"active":"";
-      var ic=i<plan.idx?"✓":i===plan.idx?"▶":st.t==="ask"?"?":"•";
-      return '<li class="'+cls+'"><span class="ic">'+ic+'</span><span>'+esc(label)+'</span></li>';
+      var ic=i<plan.idx?"✓":i===plan.idx?"▶":st.t==="ask"?"?":"•", why="";
+      if(i<plan.idx&&st.res){
+        if(st.res==="ok"){ ic="✓"; why="TV confirmed"; }
+        else if(st.res==="you"){ ic="✓"; why="you confirmed"; }
+        else if(st.res==="skip"){ ic="✓"; why="skipped — TV already confirmed"; }
+        else if(st.res==="sent"){ ic="→"; cls="sent"; why="sent, TV can't confirm"; }
+        else if(st.res==="fail"){ ic="✗"; cls="fail"; why=st.why||"didn't work"; }
+      }
+      return '<li class="'+cls+'"><span class="ic">'+ic+'</span><span>'+esc(label)+(why?'<span class="why">('+esc(why)+')</span>':'')+'</span></li>';
     }).join("");
     $("planSteps").innerHTML=html;
     var mini=document.getElementById("miniSteps"); if(mini) mini.innerHTML=html;
@@ -833,19 +918,51 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       plan.idx=i; renderSteps();
       var st=plan.steps[i];
       if(st.label&&st.t!=="wait") $("sayTxt").textContent=st.label+"…";
-      if(st.t==="launch"){ launch(plan.app); }
-      else if(st.t==="key"){ await keys(st.k,st.n||1); }
-      else if(st.t==="wait"){ await sleep(st.ms); }
-      else if(st.t==="type"){ typeText(plan.title); await sleep(400); }
+      if(st.t==="launch"){
+        var A=APPS[plan.app]; launch(plan.app); st.res="sent"; plan.appOk=false;
+        var v=await appVisible(plan.app,(A.wait||8000)+5000);
+        if(v===false&&!cancelled){ log(A.name+" not on screen yet — launching again"); launch(plan.app); v=await appVisible(plan.app,9000); }
+        if(cancelled) return;
+        if(v===true){ st.res="ok"; plan.appOk=true; $("sayTxt").textContent=A.name+" is open ✓"; }
+        else if(v===false){
+          st.res="fail"; st.why="the TV says "+A.name+" isn't on screen"; renderSteps();
+          var la=await ask(A.name+" didn't open on the TV. Try again, or stop?");
+          if(la==="cancel"||la==="no"){ cancelAll("OK, stopped."); return; }
+          if(la!=="yes"){ continue; }
+          st.res="you";
+        }
+      }
+      else if(st.t==="key"){ await keys(st.k,st.n||1); st.res="sent"; }
+      else if(st.t==="wait"){ await sleep(plan.appOk?Math.min(st.ms,3500):st.ms); }
+      else if(st.t==="type"){
+        var tr=await typeVerified(plan.title);
+        if(cancelled) return;
+        if(tr.r==="ok"){ st.res="ok"; plan.typed=true; say("The TV shows “"+plan.title+"” in the search box."); await sleep(1200); }
+        else {
+          var nm=plan.app?APPS[plan.app].name:"Samsung search";
+          var q=tr.r==="mismatch"
+            ? "The TV's search box shows “"+(tr.shown||"nothing")+"” instead of “"+plan.title+"”. Try again, search on your phone, or stop?"
+            : "I can't see a search box on the TV, so I can't type into it."+(plan.app?" "+nm+" uses its own keyboard, which the TV can't type into for me.":"")+" I can open the search on your phone so you can cast it, switch to Samsung search, type anyway, or try again.";
+          st.res="fail"; st.why=tr.r==="mismatch"?"TV shows different text":"no search box reported"; renderSteps();
+          var ta=await ask(q,{phone:true,force:true});
+          if(ta==="cancel"||ta==="no"){ cancelAll("OK, stopped."); return; }
+          if(ta==="phone"){ openOnPhone(plan.app,plan.title); say("I opened “"+plan.title+"” on your phone. Tap the Cast button to play it on the TV."); setMode("idle"); hidePlanButtons(false); plan=null; return; }
+          if(ta==="universal"){ var t0=plan.title; plan={title:t0,app:"",steps:buildSteps(null,t0),idx:-1}; $("planApp").value=""; segStart=0; i=0; say("Switching to Samsung search."); await sleep(1200); continue; }
+          if(ta==="force"){ typeText(plan.title); st.res="sent"; st.why=""; await sleep(500); }
+          else if(ta==="retry"){ i=segStart; say("Trying that again."); await sleep(900); continue; }
+          else { continue; } // "yes": you steered to the search box, so type again
+        }
+      }
       else if(st.t==="ask"){
+        if(st.home&&plan.appOk&&!APPS[plan.app].profile){ st.res="skip"; segStart=i+1; i++; continue; }
         var ans=await ask(st.q);
         if(ans==="cancel"){ cancelAll("OK, stopped."); return; }
         if(ans==="universal"){ var t=plan.title; plan={title:t,app:"",steps:buildSteps(null,t),idx:-1}; $("planApp").value=""; segStart=0; i=0; say("Switching to Samsung search."); await sleep(1200); continue; }
         if(ans==="retry"){ i=segStart; say("Trying that again."); await sleep(900); continue; }
-        segStart=i+1;
+        st.res="you"; segStart=i+1;
       }
       else if(st.t==="nav"){
-        await navMode(st.q);
+        await navMode((plan.typed?"The TV confirmed the text. ":"")+st.q);
         if(cancelled) return;
       }
       i++;
@@ -855,7 +972,8 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
   }
   function hidePlanButtons(h){ $("planGo").parentNode.classList.toggle("hide",h); $("planTitle").disabled=h; $("planApp").disabled=h; }
 
-  function ask(q){
+  function ask(q,extra){
+    extra=extra||{}; show("askPhone",!!extra.phone); show("askForce",!!extra.force);
     return new Promise(function(res){
       askResolve=res; setMode("ask"); show("planPanel",true);
       $("askTxt").textContent=q;
@@ -882,7 +1000,8 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
     say("Enjoy!"); setMode("idle"); hidePlanButtons(false); r();
   }
   $("navDone").onclick=navFinish;
-  $("retype").onclick=function(){ if(plan){ typeText(plan.title); say("Typed it again."); } };
+  async function retype(){ if(!plan) return; if(IME.open){ var r=await typeVerified(plan.title); say(r.r==="ok"?"The TV shows “"+plan.title+"” now.":"The TV's search box still shows “"+(r.shown||"nothing")+"”."); } else { typeText(plan.title); say("Typed it again, but the TV isn't reporting a search box, so I can't check it."); } }
+  $("retype").onclick=retype;
 
   /* ---------- utterance handling ---------- */
   function pickBest(alts){
@@ -916,7 +1035,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       for(var a=0;a<alts.length;a++){
         var t=norm(alts[a]);
         if(/^(done|im done|thats it|thanks|thank you|stop listening|its playing|perfect|great|got it)$/.test(t)){ navFinish(); return; }
-        if(/^(type (it )?again|retype|type it|re type)$/.test(t)){ typeText(plan.title); say("Typed it again."); return; }
+        if(/^(type (it )?again|retype|type it|re type)$/.test(t)){ retype(); return; }
         var n2=parseNav(alts[a]); if(n2){ keys(n2.keys[0],n2.n); heard(alts[a]+" → "+n2.label); return; }
       }
       var b2=pickBest(alts);
@@ -971,7 +1090,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
     if(p.kind==="volset"){ (async function(){ say("Setting volume to "+p.level+"."); cancelled=false; await keys("KEY_VOLDOWN",50,90); await sleep(300); await keys("KEY_VOLUP",p.level,140); })(); remember(p.label); return; }
     if(p.kind==="open"){
       if(!connected){ say("I'm not connected to the TV yet. Enter its IP and tap Connect."); return; }
-      launch(p.app); say("Opening "+APPS[p.app].name+"."); remember("Open "+APPS[p.app].name); return;
+      launchChecked(p.app,true); remember("Open "+APPS[p.app].name); return;
     }
     if(p.kind==="search"){
       if(p.app){ proposePlan(p.title,p.app,p.fuzzy?"I think you said "+APPS[p.app].name+".":""); return; }
@@ -980,6 +1099,14 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       say("Which app should I use for “"+p.title+"”? Say Netflix, YouTube, Prime… or “anywhere”.",function(){ if($("optAuto").checked&&SR) listen(); });
       return;
     }
+  }
+  function launchChecked(app,speak){
+    var A=APPS[app]; if(!launch(app)) return;
+    if(speak) say("Opening "+A.name+".");
+    appVisible(app,(A.wait||8000)+5000).then(function(v){
+      if(v===true) $("sayTxt").textContent=A.name+" is open ✓ (TV confirmed)";
+      else if(v===false) say(A.name+" didn't open on the TV. Tap it again, or check the TV.");
+    });
   }
   function runSimple(p){
     if(!connected){ say("I'm not connected to the TV yet."); return; }
@@ -1030,7 +1157,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ b.addEventListener(ev,stop); });
     } else b.addEventListener("click",function(){ key(k); });
   });
-  document.querySelectorAll("[data-app]").forEach(function(b){ b.addEventListener("click",function(){ launch(b.dataset.app); }); });
+  document.querySelectorAll("[data-app]").forEach(function(b){ b.addEventListener("click",function(){ launchChecked(b.dataset.app,false); }); });
   $("connectBtn").onclick=function(){ open(true); };
   $("sendTxt").onclick=function(){ var t=$("txt").value; if(t){ typeText(t); $("txt").value=""; } };
   $("sendCustom").onclick=function(){ var k=$("custom").value.trim().toUpperCase(); if(k) key(k.indexOf("KEY_")===0?k:"KEY_"+k); };
