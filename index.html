@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<title>Samsung TV Voice Remote — UN75TU7000</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--btn:#21262d;--btnh:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#1f6feb;--ok:#2ea043;--bad:#da3633;--warn:#d29922}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px;max-width:460px;margin:auto}
+  h1{font-size:17px;margin:4px 0 2px}
+  h2{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .sub{color:var(--mut);font-size:12px;margin-bottom:10px}
+  .card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+  .row{display:flex;gap:8px;align-items:center}
+  input,select{flex:1;background:var(--btn);border:1px solid #30363d;color:var(--fg);border-radius:10px;padding:10px;font-size:15px;min-width:0}
+  button{background:var(--btn);color:var(--fg);border:0;border-radius:12px;padding:12px 6px;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;user-select:none}
+  button:active{background:var(--btnh);transform:scale(.96)}
+  button:disabled{opacity:.4}
+  .pri{background:var(--acc)} .good{background:var(--ok)} .pwr{background:var(--bad)}
+  .grid{display:grid;gap:8px} .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:6px auto}
+  .dpad button{height:60px;font-size:22px}
+  .dpad .ok{border-radius:50%;background:var(--acc);font-size:16px}
+  .rocker{display:grid;grid-template-rows:1fr auto 1fr;gap:6px;text-align:center}
+  .rocker span{color:var(--mut);font-size:12px}
+  .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
+  .dot.on{background:var(--ok)} .dot.wait{background:var(--warn)}
+  .apps button{font-size:12px;padding:12px 2px}
+  details summary{cursor:pointer;color:var(--mut);font-size:13px;padding:2px 0}
+  .log{font:11px/1.35 ui-monospace,monospace;color:var(--mut);max-height:140px;overflow:auto;white-space:pre-wrap;margin-top:6px}
+  a{color:#58a6ff}
+  .hint{font-size:12px;color:var(--mut);margin-top:6px}
+  /* assistant */
+  .mic{width:84px;height:84px;border-radius:50%;background:var(--acc);font-size:34px;flex:none;display:flex;align-items:center;justify-content:center}
+  .mic.live{background:var(--bad);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(218,54,51,.6)}70%{box-shadow:0 0 0 16px rgba(218,54,51,0)}100%{box-shadow:0 0 0 0 rgba(218,54,51,0)}}
+  .heard{font-size:13px;color:var(--mut);min-height:18px;margin-top:8px}
+  .heard b{color:var(--fg)}
+  .say{font-size:16px;font-weight:600;margin:4px 0 10px}
+  .panel{border:1px solid #30363d;border-radius:12px;padding:10px;margin-top:10px}
+  .steps{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+  .steps li{padding:5px 6px;border-radius:8px;display:flex;gap:8px;color:var(--mut)}
+  .steps li .ic{width:18px;text-align:center;flex:none}
+  .steps li.done{color:#7ee787} .steps li.active{background:#1f2a3a;color:var(--fg);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12px;padding:7px 10px;border-radius:20px;background:var(--btn);font-weight:500}
+  .toggles{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+  .toggles label{display:flex;gap:6px;align-items:center}
+  .hide{display:none!important}
+  .ex{font-size:13px;color:var(--mut);margin:6px 0 0;padding-left:18px}
+  .ex li{margin:3px 0}
+  .rec{background:#3a1d1d;border:1px solid var(--bad)}
+</style>
+</head>
+<body>
+<h1>📺 Samsung 75" TU7000 — Voice Remote</h1>
+<div class="sub">Model UN75TU7000FXZA · phone and TV must be on the same Wi-Fi</div>
+
+<!-- CONNECTION -->
+<div class="card">
+  <div class="row">
+    <input id="ip" inputmode="decimal" placeholder="TV IP address, e.g. 192.168.1.50" autocomplete="off">
+    <button class="pri" id="connectBtn" style="padding:10px 14px">Connect</button>
+  </div>
+  <div class="status"><div class="dot" id="dot"></div><span id="statusTxt">Not connected</span></div>
+  <div class="hint hide" id="certHint">
+    Secure port blocked by the TV's self-signed certificate. Open
+    <a id="certLink" target="_blank" rel="noopener">this link</a>, tap <b>Advanced → Proceed</b>, then come back and tap Connect.
+  </div>
+</div>
+
+<!-- ASSISTANT -->
+<div class="card" id="assistant">
+  <h2>Voice assistant</h2>
+  <div class="row" style="gap:12px">
+    <button class="mic" id="micBtn" aria-label="Speak a command">🎙️</button>
+    <div style="flex:1;min-width:0">
+      <div class="say" id="sayTxt">Tap the mic and say what you want.</div>
+      <div class="row">
+        <input id="cmdTxt" placeholder="…or type: play The Bear on Hulu" autocomplete="off" enterkeyhint="go">
+        <button id="cmdGo" style="padding:10px 12px">Go</button>
+      </div>
+    </div>
+  </div>
+  <div class="heard" id="heard"></div>
+
+  <!-- plan confirm -->
+  <div class="panel hide" id="planPanel">
+    <div style="font-size:13px;color:var(--mut)">I'll find this for you. Fix anything that's wrong:</div>
+    <div class="row" style="margin-top:8px"><input id="planTitle" placeholder="Title to search"></div>
+    <div class="row" style="margin-top:8px"><select id="planApp"></select></div>
+    <ul class="steps" id="planSteps"></ul>
+    <div class="grid g2" style="margin-top:10px">
+      <button class="good" id="planGo">✓ Yes, do it</button>
+      <button id="planCancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- checkpoint -->
+  <div class="panel hide" id="askPanel">
+    <div class="say" id="askTxt" style="margin-top:0"></div>
+    <div class="grid g2">
+      <button class="good" data-ans="yes">✓ Yes, continue</button>
+      <button data-ans="retry">↻ Try that again</button>
+      <button data-ans="universal">🔍 Use Samsung search</button>
+      <button data-ans="cancel">✕ Stop</button>
+    </div>
+    <div class="hint">Not quite there? Use the arrows below, or say "up", "left", "select", then say "yes".</div>
+    <div class="dpad" style="max-width:220px">
+      <span></span><button data-k="KEY_UP">▲</button><span></span>
+      <button data-k="KEY_LEFT">◀</button><button class="ok" data-k="KEY_ENTER">OK</button><button data-k="KEY_RIGHT">▶</button>
+      <span></span><button data-k="KEY_DOWN">▼</button><button data-k="KEY_RETURN" style="font-size:14px">↩</button>
+    </div>
+  </div>
+
+  <!-- nav mode -->
+  <div class="panel hide" id="navPanel">
+    <div class="say" id="navTxt" style="margin-top:0"></div>
+    <div class="hint">Say <b>up / down / left / right</b> (e.g. "right three"), <b>select</b>, <b>back</b>, <b>type again</b>, or <b>done</b>.</div>
+    <div class="dpad" style="max-width:220px">
+      <span></span><button data-k="KEY_UP">▲</button><span></span>
+      <button data-k="KEY_LEFT">◀</button><button class="ok" data-k="KEY_ENTER">OK</button><button data-k="KEY_RIGHT">▶</button>
+      <span></span><button data-k="KEY_DOWN">▼</button><button data-k="KEY_RETURN" style="font-size:14px">↩</button>
+    </div>
+    <div class="grid g2">
+      <button id="retype">⌨ Type it again</button>
+      <button class="good" id="navDone">✓ Done — it's playing</button>
+    </div>
+  </div>
+
+  <div class="chips" id="recent"></div>
+
+  <div class="toggles">
+    <label><input type="checkbox" id="optTalk" checked> Talk back</label>
+    <label><input type="checkbox" id="optAuto" checked> Listen after questions</label>
+    <label>Language <select id="optLang" style="flex:none;padding:6px 8px;font-size:13px">
+      <option value="en-US">English</option>
+      <option value="en-IN">Hinglish / Haryanvi (Roman)</option>
+      <option value="hi-IN">हिन्दी / हरियाणवी</option>
+    </select></label>
+  </div>
+
+  <details style="margin-top:10px">
+    <summary>Things you can say</summary>
+    <ul class="ex">
+      <li>"Play Stranger Things on Netflix"</li>
+      <li>"Open Netflix and play Squid Game"</li>
+      <li>"Search for lofi beats on YouTube"</li>
+      <li>"Watch Reacher on Amazon Prime"</li>
+      <li>"Play Oppenheimer" (I'll ask which app, or use Samsung search)</li>
+      <li>"Open YouTube" · "Go home" · "Back" · "Pause" · "Play"</li>
+      <li>"Volume up 5" · "Set volume to 15" · "Mute"</li>
+      <li>"Switch to HDMI 1" · "Channel 7" · "Turn off the TV"</li>
+      <li>Fix a mistake: "No, I said Hulu" · "I meant The Office"</li>
+    </ul>
+    <div class="hint" style="margin-top:8px">हिन्दी / हरियाणवी (pick it under Language):</div>
+    <ul class="ex">
+      <li>"नेटफ्लिक्स पे स्ट्रेंजर थिंग्स चला दो" · "Netflix pe Stranger Things laga de"</li>
+      <li>"यूट्यूब खोल दे भाई" · "प्राइम पे रीचर दिखा दो"</li>
+      <li>"आवाज़ बढ़ाओ" · "आवाज़ पाँच कम कर दे" · "आवाज़ पंद्रह पे कर दो" · "चुप करा दे"</li>
+      <li>"रोक दो" · "चालू करो" · "होम पे जाओ" · "पीछे जाओ" · "टीवी बंद कर दे"</li>
+      <li>"नीचे तीन" · "दाएं दो बार" · "यो वाला" · "ओके"</li>
+      <li>Answers: "हाँ" · "ठीक सै" · "ना / कोनी" · "फेर तै" · "रहण दे" · "हो ग्या"</li>
+      <li>Fix: "नहीं, हुलु पे" · "मेरा मतलब …" · "कहीं भी" (Samsung search)</li>
+    </ul>
+    <div class="hint">Tip: for English movie and show names, the Hinglish (Roman) setting types titles exactly; हिन्दी script mode spells them phonetically.</div>
+  </details>
+
+  <details style="margin-top:8px" id="teachBox">
+    <summary>Teach me an app's search steps</summary>
+    <div class="hint">Each app's menus are a little different. If my default steps don't reach an app's search box, show me once and I'll remember.</div>
+    <div class="row" style="margin-top:8px"><select id="teachApp"></select></div>
+    <ol class="ex" style="padding-left:20px">
+      <li>Tap <b>Launch app</b> and wait until it's on its home screen (pick your profile if asked).</li>
+      <li>Tap <b>Start recording</b>, then use the remote below to move to the app's search box.</li>
+      <li>When the search keyboard is showing, tap <b>Save</b>.</li>
+    </ol>
+    <div class="grid g3">
+      <button id="teachLaunch">Launch app</button>
+      <button id="teachRec">● Start recording</button>
+      <button id="teachSave" disabled>Save</button>
+    </div>
+    <div class="hint" id="teachInfo"></div>
+    <button id="teachReset" style="width:100%;margin-top:8px">Reset this app to default steps</button>
+  </details>
+</div>
+
+<!-- REMOTE -->
+<div class="card">
+  <div class="grid g3">
+    <button class="pwr" data-k="KEY_POWER">⏻ Power</button>
+    <button data-k="KEY_SOURCE">⇄ Source</button>
+    <button data-k="KEY_HOME">⌂ Home</button>
+  </div>
+  <div class="dpad">
+    <span></span><button data-k="KEY_UP">▲</button><span></span>
+    <button data-k="KEY_LEFT">◀</button><button class="ok" data-k="KEY_ENTER">OK</button><button data-k="KEY_RIGHT">▶</button>
+    <span></span><button data-k="KEY_DOWN">▼</button><span></span>
+  </div>
+  <div class="grid g3">
+    <button data-k="KEY_RETURN">↩ Back</button>
+    <button data-k="KEY_MENU">⚙ Settings</button>
+    <button data-k="KEY_EXIT">✕ Exit</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="grid g3">
+    <div class="rocker"><button data-k="KEY_VOLUP" data-repeat>＋</button><span>VOL</span><button data-k="KEY_VOLDOWN" data-repeat>－</button></div>
+    <div class="grid" style="align-content:center"><button data-k="KEY_MUTE">🔇 Mute</button><button data-k="KEY_INFO">ⓘ Info</button></div>
+    <div class="rocker"><button data-k="KEY_CHUP" data-repeat>▲</button><span>CH</span><button data-k="KEY_CHDOWN" data-repeat>▼</button></div>
+  </div>
+  <div class="grid g4" style="margin-top:8px">
+    <button data-k="KEY_REWIND">⏪</button><button data-k="KEY_PLAY">▶</button><button data-k="KEY_PAUSE">⏸</button><button data-k="KEY_FF">⏩</button>
+  </div>
+</div>
+
+<div class="card apps">
+  <div class="grid g4" id="appGrid"></div>
+  <div class="grid g3" style="margin-top:8px">
+    <button data-k="KEY_HDMI1">HDMI 1</button><button data-k="KEY_HDMI2">HDMI 2</button><button data-k="KEY_TV">Antenna</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <input id="txt" placeholder="Type into a TV search box…" autocomplete="off">
+    <button id="sendTxt" style="padding:10px 14px">Send</button>
+  </div>
+  <details style="margin-top:8px">
+    <summary>Number pad</summary>
+    <div class="grid g3" style="margin-top:8px">
+      <button data-k="KEY_1">1</button><button data-k="KEY_2">2</button><button data-k="KEY_3">3</button>
+      <button data-k="KEY_4">4</button><button data-k="KEY_5">5</button><button data-k="KEY_6">6</button>
+      <button data-k="KEY_7">7</button><button data-k="KEY_8">8</button><button data-k="KEY_9">9</button>
+      <button data-k="KEY_GUIDE">Guide</button><button data-k="KEY_0">0</button><button data-k="KEY_PRECH">Prev</button>
+    </div>
+  </details>
+  <details style="margin-top:8px">
+    <summary>Custom key / log</summary>
+    <div class="row" style="margin-top:8px">
+      <input id="custom" placeholder="KEY_… e.g. KEY_TOOLS" autocomplete="off" autocapitalize="characters">
+      <button id="sendCustom" style="padding:10px 14px">Send</button>
+    </div>
+    <button id="forget" style="margin-top:8px;width:100%">Forget saved pairing</button>
+    <div class="log" id="log"></div>
+  </details>
+</div>
+
+<script>
+/* ---------- Pure command parser (no DOM) ---------- */
+var APPS = {
+  youtube:{name:"YouTube",id:"111299001912",type:"DEEP_LINK",alias:["youtube tv","youtube","you tube","u tube","yt"],wait:7000,profile:false},
+  netflix:{name:"Netflix",id:"3201907018807",type:"DEEP_LINK",alias:["netflix","net flix","net flicks","netflicks"],wait:9000,profile:true},
+  prime:{name:"Prime Video",id:"3201910019365",alias:["amazon prime video","prime video","amazon prime","amazon video","prime","amazon"],wait:9000,profile:true},
+  appletv:{name:"Apple TV",id:"3201807016597",alias:["apple tv plus","apple tv","apple"],wait:8000,profile:false},
+  disney:{name:"Disney+",id:"3201901017640",alias:["disney plus","disney+","disney"],wait:9000,profile:true},
+  hulu:{name:"Hulu",id:"3201601007625",alias:["hulu","who lou","hoolu"],wait:9000,profile:true},
+  tubi:{name:"Tubi",id:"3201504001965",alias:["tubi tv","tubi","tubey","tuby","tubee"],wait:8000,profile:false},
+    spotify:{name:"Spotify",id:"3201606009684",alias:["spotify"],wait:7000,profile:false}
+};
+var NUMS = {one:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,a:1,once:1,twice:2};
+
+function norm(s){
+  return String(s||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9+ ]/g," ").replace(/\s+/g," ").trim();
+}
+function toNum(w){ if(w==null) return null; if(/^\d+$/.test(w)) return parseInt(w,10); return NUMS.hasOwnProperty(w)?NUMS[w]:null; }
+
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i];}
+  for(j=0;j<=n;j++){d[0][j]=j;}
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+
+/* Find an app name in normalized text. Exact alias match first, then fuzzy. */
+function findApp(t){
+  var best=null;
+  Object.keys(APPS).forEach(function(k){
+    APPS[k].alias.forEach(function(a){
+      var re=new RegExp("(^| )"+a.replace(/\+/g,"\\+")+"( |$)");
+      var m=t.match(re);
+      if(m){
+        var start=m.index+(m[1]?1:0);
+        if(!best||a.length>best.alias.length) best={key:k,alias:a,start:start,end:start+a.length,fuzzy:false};
+      }
+    });
+  });
+  if(best) return best;
+  // fuzzy on single words and word pairs
+  var w=t.split(" "),pos=[],p=0;
+  w.forEach(function(x){pos.push(p);p+=x.length+1;});
+  for(var i=0;i<w.length;i++){
+    for(var len=1;len<=2&&i+len<=w.length;len++){
+      var cand=w.slice(i,i+len).join(" ");
+      if(cand.length<5) continue;
+      Object.keys(APPS).forEach(function(k){
+        APPS[k].alias.forEach(function(a){
+          if(a.length<5) return;
+          var tol=a.length>=8?2:1, dist=lev(cand,a);
+          if(dist<=tol&&(!best||dist<best.dist)) best={key:k,alias:cand,start:pos[i],end:pos[i]+cand.length,fuzzy:true,dist:dist};
+        });
+      });
+    }
+  }
+  return best;
+}
+
+function cleanTitle(s){
+  s=" "+s+" ";
+  s=s.replace(/ (please|for me|right now|now|thanks|thank you) $/," ");
+  s=s.replace(/ (please|for me|right now|now|thanks|thank you) $/," ");
+  s=s.replace(/^ (a |some )?(videos?|clips?) (of|about|on) /," ");
+  s=s.replace(/^ (the )?(movie|film|show|tv show|series|video|videos|song|music video) (called |named )?/," ");
+  s=s.replace(/^ something (called|named) /," ");
+  s=s.replace(/ (the )?(movie|film|tv show|show|series)$/," ");
+  s=s.replace(/ (the )?(movie|film|tv show|show|series) $/," ");
+  s=s.replace(/ (app|application)$/," ");
+  return s.replace(/\s+/g," ").trim();
+}
+
+/* Replies during a question: yes / no / cancel / retry / universal */
+function parseReply(raw){
+  var t=norm(raw);
+  if(/^(yes|yeah|yep|yup|ya|yes it is|it is|correct|right|thats right|thats it|ok|okay|sure|go|go ahead|do it|confirm|next|continue|done|ready|good|got it|it did|i do|i see it|perfect)( please)?$/.test(t)) return "yes";
+  if(/^(yes|yeah|yep|yup|ya|sure|ok|okay|correct)\b/.test(t)&&!/\b(no|not|isnt|didnt)\b/.test(t)) return "yes";
+  if(/^(cancel|stop|never mind|nevermind|forget it|quit|abort)$/.test(t)) return "cancel";
+  if(/^(again|retry|try again|redo|repeat|one more time|do it again)$/.test(t)) return "retry";
+  if(/(samsung search|universal search|search everywhere|use samsung|use search)/.test(t)) return "universal";
+  if(/^(no|nope|nah|wrong|not yet|it didnt|it is not|its not|i dont see it|no it isnt|no its not)$/.test(t)) return "no";
+  return null;
+}
+
+/* Navigation words: "up", "down three", "select" ... */
+function parseNav(raw){
+  var t=norm(raw).replace(/^(go |move |press |hit |click )/,"");
+  var m=t.match(/^(up|down|left|right|write|rite|light)( (\d+|\w+)( times)?)?$/);
+  if(m){
+    var dir={write:"right",rite:"right",light:"right"}[m[1]]||m[1];
+    var n=toNum(m[3]); if(m[3]&&n==null) return null;
+    return {keys:["KEY_"+dir.toUpperCase()],n:Math.min(n||1,15),label:dir+(n>1?" ×"+n:"")};
+  }
+  if(/^(select|enter|ok|okay|choose (it|this|that|this one|that one)|pick (it|this|that|this one|that one)|open (it|this|that)|this one|that one|click|press it)$/.test(t)) return {keys:["KEY_ENTER"],n:1,label:"select"};
+  if(/^(back|go back|return|previous screen)$/.test(t)) return {keys:["KEY_RETURN"],n:1,label:"back"};
+  return null;
+}
+
+/* Main command parser */
+function parseCommand(raw){
+  var t=norm(raw);
+  if(!t) return {kind:"unknown",text:t};
+
+  // spoken corrections: "no, I said netflix", "I meant the office"
+  var corr=t.match(/^(no|nope|actually|i said|i meant|no i said|no i meant|not that|wrong)( i said| i meant)? (.+)$/);
+  if(corr){ var r=parseCommand(corr[3]); r.correction=true; if(r.kind==="unknown"){ r={kind:"fragment",text:corr[3],correction:true}; } return r; }
+
+  t=t.replace(/^(hey tv|hey samsung|hey|ok tv|okay|tv|please|can you|could you|would you|will you|i want to|i wanna|i would like to|id like to|lets|let s|go ahead and)( |$)/,"");
+  t=t.replace(/^(please|can you|could you|i want to|i wanna|lets)( |$)/,"").trim();
+
+  var simple=[
+    [/^(turn (the )?(tv )?off|turn off( the tv)?|power off|switch off|shut (it |the tv )?(down|off)|tv off|goodnight|good night)$/,["KEY_POWER"],"Turn off the TV",true],
+    [/^(un ?mute|mute|mute it|silence|quiet)$/,["KEY_MUTE"],"Mute"],
+    [/^(pause|pause it|pause this|hold on|wait)$/,["KEY_PAUSE"],"Pause"],
+    [/^(play|resume|continue|unpause|keep playing|play it)$/,["KEY_PLAY"],"Play"],
+    [/^(stop|stop it|stop playing)$/,["KEY_STOP"],"Stop"],
+    [/^(rewind|go back a bit|back up)$/,["KEY_REWIND"],"Rewind"],
+    [/^(fast forward|forward|skip ahead|skip)$/,["KEY_FF"],"Fast forward"],
+    [/^(go )?home( screen)?$/,["KEY_HOME"],"Home"],
+    [/^(go )?back$/,["KEY_RETURN"],"Back"],
+    [/^exit$/,["KEY_EXIT"],"Exit"],
+    [/^(open )?(the )?(settings|menu)$/,["KEY_MENU"],"Settings"],
+    [/^(source|sources|input|inputs|change input|change source)$/,["KEY_SOURCE"],"Sources"],
+    [/^(channel up|next channel)$/,["KEY_CHUP"],"Channel up"],
+    [/^(channel down|previous channel|last channel)$/,["KEY_CHDOWN"],"Channel down"],
+    [/^(info|information|whats on)$/,["KEY_INFO"],"Info"],
+    [/^(guide|tv guide)$/,["KEY_GUIDE"],"Guide"]
+  ];
+  for(var i=0;i<simple.length;i++){
+    if(simple[i][0].test(t)) return {kind:"key",keys:simple[i][1],n:1,label:simple[i][2],confirm:!!simple[i][3]};
+  }
+
+  // HDMI / antenna
+  var h=t.match(/(hdmi|h d m i|hd mi|hdm i) ?(1|one|2|two|to|too)\b/);
+  if(h){ var hn=toNum(h[2]); return {kind:"key",keys:["KEY_HDMI"+hn],n:1,label:"Switch to HDMI "+hn}; }
+  if(/^(switch to |go to |change to )?(the )?(antenna|live tv|cable|over the air)$/.test(t)) return {kind:"key",keys:["KEY_TV"],n:1,label:"Switch to antenna"};
+
+  // channel number
+  var ch=t.match(/^(go to |switch to |put on )?channel (\d+)$/);
+  if(ch) return {kind:"digits",digits:ch[2],label:"Go to channel "+ch[2]};
+
+  // volume
+  if(/\b(volume|louder|quieter|softer|turn it (up|down)|turn (up|down) the volume)\b/.test(t)){
+    var set=t.match(/(set|put|make)( the)? volume (to|at) (\d+|\w+)|volume (to|at) (\d+|\w+)/);
+    if(set){ var v=toNum(set[4]||set[6]); if(v!=null) return {kind:"volset",level:Math.min(v,100),label:"Set volume to "+v}; }
+    var down=/(down|quieter|softer|lower|decrease|reduce)/.test(t);
+    var nm=t.match(/\b(by )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)\b/);
+    var n=nm?toNum(nm[2]):3;
+    return {kind:"key",keys:[down?"KEY_VOLDOWN":"KEY_VOLUP"],n:Math.min(n||3,30),label:"Volume "+(down?"down":"up")+" "+(n||3)};
+  }
+
+  // nav words at top level
+  var nav=parseNav(t);
+  if(nav) return {kind:"key",keys:nav.keys,n:nav.n,label:nav.label};
+
+  // media intents
+  var verbRe=/^(play|watch|put on|start watching|start|find|search for|search|look up|look for|show me|pull up|bring up|open up|open|launch|go to|go into|switch to|load|stream|listen to)\s+(.+)$/;
+  var vm=t.match(verbRe), verb=null, rest=t;
+  if(vm){ verb=vm[1]; rest=vm[2]; }
+  var isOpenVerb = verb && /^(open|open up|launch|go to|go into|switch to|load|start)$/.test(verb);
+
+  var app=findApp(rest);
+  if(app){
+    var before=rest.slice(0,app.start).trim(), after=rest.slice(app.end).trim();
+    before=before.replace(/\s*(on|in|from|using|at|with|via|over|thru|through)( the)?$/,"").trim();
+    after=after.replace(/^(app|application)\b/,"").trim();
+    after=after.replace(/^(and|then|to)\s+/,"").replace(verbRe,"$2").trim();
+    after=after.replace(/^(and|then)\s+/,"").trim();
+    var title=cleanTitle((before+" "+after).trim());
+    if(!title||/^(it|that|this|the|up|me|now)$/.test(title)) return {kind:"open",app:app.key,fuzzy:app.fuzzy,label:"Open "+APPS[app.key].name};
+    return {kind:"search",title:title,app:app.key,fuzzy:app.fuzzy,label:"Find “"+title+"” on "+APPS[app.key].name};
+  }
+  if(verb){
+    var title2=cleanTitle(rest), unknownApp=null;
+    var ua=title2.match(/^(.+) (on|in|using) ([a-z0-9+]+( [a-z0-9+]+)?)$/);
+    if(ua&&!/^the /.test(ua[3])){ title2=cleanTitle(ua[1]); unknownApp=ua[3]; }
+    if(!title2) return {kind:"unknown",text:t};
+    return {kind:"search",title:title2,app:null,unknownApp:unknownApp,label:"Find “"+title2+"”",needsApp:!unknownApp,openVerb:!!isOpenVerb};
+  }
+  return {kind:"unknown",text:t};
+}
+
+/* ---------- Hindi / Haryanvi / Hinglish → English command normalizer ---------- */
+var DEV = {
+  vow:{"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o","ऍ":"e"},
+  mat:{"ा":"a","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o","ॅ":"e"},
+  con:{"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"f","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"g","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f"},
+  digits:{"०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9"}
+};
+/* Rough Devanagari → Latin, so a title said in Hindi script can be typed into an English search box */
+function translit(s){
+  s=s.normalize("NFC").replace(/([कखगजडढफ])़/g,function(m,c){return c+"़";});
+  var out="",i=0,ch;
+  while(i<s.length){
+    ch=s[i];
+    var two=s.substr(i,2);
+    if(DEV.con[two]){ ch=two; }
+    if(DEV.con[ch]!==undefined){
+      out+=DEV.con[ch]; i+=ch.length;
+      var nx=s[i];
+      if(nx==="्"){ i++; }
+      else if(DEV.mat[nx]!==undefined){ out+=DEV.mat[nx]; i++; }
+      else { var end=(nx===undefined||/[\s.,!?]/.test(nx)); if(!end) out+="a"; }
+      continue;
+    }
+    if(DEV.vow[ch]!==undefined){ out+=DEV.vow[ch]; i++; continue; }
+    if(ch==="ं"||ch==="ँ"){ out+="n"; i++; continue; }
+    if(ch==="ः"){ out+="h"; i++; continue; }
+    if(DEV.digits[ch]){ out+=DEV.digits[ch]; i++; continue; }
+    if(ch==="़"){ i++; continue; }
+    out+=ch; i++;
+  }
+  return out.replace(/(^| )d( |$)/g,"$1the$2");
+}
+
+var HINGLISH=/(^|\s)(pe|par|pai|mein|chala|chalao|laga|lagao|kholo|khol|karo|kar|do|de|dikha|dikhao|bajao|awaaz|awaz|band|haan|han|nahi|nahin|koni|bhai|ji|wala|neeche|niche|upar|daaye|baaye|seedhe|ulte|badha|badhao|kam|dheemi|ruko|roko|wapas|peeche|chalu|matlab|dobara|fer|rehne|chhodo|bas)(\s|$)/;
+function W(p){ return new RegExp("(^|\\s)(?:"+p+")(?=\\s|$)","g"); }
+function WHOLE(p){ return new RegExp("^(?:"+p+")$"); }
+
+var HI_SPELL=[ // app names, devices, nouns → English
+  ["नेटफ्लिक्स|नेटफ्लिक|नेट फ्लिक्स|नेटफ्लेक्स","netflix"],["यूट्यूब|यू ट्यूब|यूटूब|युट्यूब|यूट्यूब पे","youtube"],
+  ["अमेज़न प्राइम|अमेजन प्राइम|अमेज़ॅन प्राइम|प्राइम वीडियो|प्राइम विडियो|प्राइम","prime"],["एप्पल टीवी|ऐपल टीवी|एपल टीवी|एप्पल","apple tv"],
+  ["डिज़्नी प्लस|डिज्नी प्लस|डिज़्नी|डिज्नी|डिज़नी","disney"],["हुलु|हूलू|हुलू","hulu"],["टूबी|ट्यूबी|टुबी","tubi"],
+  ["स्पॉटिफ़ाई|स्पॉटिफाई|स्पोटिफाई|स्पॉटीफाई","spotify"],["एचडीएमआई|एच डी एम आई|एचडीएमाई","hdmi"],["टीवी|टी वी|टेलीविज़न","tv"],
+  ["चैनल","channel"],["वॉल्यूम|वोल्यूम|आवाज़|आवाज|आवाज़ा|awaaz|awaz|aawaz|avaaz|sound","volume"],["ओके|ओ के","ok"],["सर्च","search"],
+  ["एक","1"],["तीन","3"],["चार","4"],["पांच|पाँच","5"],["छह|छः|छे","6"],["सात","7"],["आठ","8"],["नौ","9"],["दस","10"],["पंद्रह","15"],["बीस","20"],["तीस","30"],
+  ["ek","1"],["teen","3"],["char|chaar","4"],["paanch|panch","5"],["chhe|chhah","6"],["saat","7"],["aath","8"],["nau","9"],["das","10"],["pandrah","15"],["bees","20"],
+  ["दो बार|do baar","2 baar"]
+];
+var HI_WHOLE=[ // whole-utterance replies
+  ["हाँ|हां|हा|हाँ जी|हां जी|जी हाँ|जी हां|जी|बिल्कुल|बिलकुल|सही|सही है|सही सै|ठीक है|ठीक सै|ठीक|हम्म|हाँ भाई|हां भाई|खुल गया|खुल ग्या|आ गया|आ ग्या|दिख रहा है|दिख र्या सै|haan|haa|ha|han|haan ji|han ji|ji haan|ji|bilkul|sahi|sahi hai|theek hai|thik hai|theek|thik|hmm|khul gaya|aa gaya|aa gya|dikh raha hai","yes"],
+  ["हो गया|हो ग्या|चल गया|चल ग्या|चल रहा है|चल र्या|चल र्या सै|बस हो गया|धन्यवाद|शुक्रिया|ho gaya|ho gya|chal gaya|chal gya|chal raha hai|chal rya|dhanyavaad|dhanyawad|shukriya","done"],
+  ["नहीं|नही|ना|नां|नई|कोनी|ना जी|नहीं जी|nahi|nahin|nai|na|naa|koni|nahi ji","no"],
+  ["रहने दो|रहन दे|रहण दे|छोड़ो|छोड़ दो|छोड़ दे|छोडो|कैंसल|कैंसल करो|बस|rehne do|rehn de|rehan de|chhodo|chhod do|chhod de|cancel karo|bas","cancel"],
+  ["फिर से|फिर से करो|दोबारा|दुबारा|फेर तै|फेर|एक बार और|fir se|phir se|dobara|dubara|fer te|fer|1 baar aur","retry"],
+  ["फिर से चलाओ|चालू करो|चालू कर दो|चालू कर दे|आगे चलाओ|चलने दो|play karo|chalu karo|chalu kar do|chalu kar de|aage chalao|chalne do","play"],
+  ["रोको|रोक दो|रोक दे|रुको|रुक जा|रुक जाओ|ठहरो|थाम ले|पॉज़|पॉज|पॉज़ करो|पॉज करो|पॉज़ कर दो|roko|rok do|rok de|ruko|ruk ja|ruk jao|pause karo|pause kar do|pause kar de","pause"],
+  ["होम|होम पे जाओ|होम पर जाओ|होम पे जा|होम स्क्रीन|घर पे जाओ|घर पर जाओ|home pe jao|home jao|home pe ja|home screen pe jao","home"],
+  ["पीछे|पीछे जाओ|पीछे जा|वापस|वापस जाओ|वापस जा|बैक|peeche|piche|peeche jao|piche jao|wapas|wapas jao|back jao|back karo","back"],
+  ["बाहर निकलो|बाहर जा|exit karo|bahar niklo","exit"],
+  ["सेटिंग|सेटिंग्स|सेटिंग्स खोलो|settings kholo","settings"],["सोर्स|इनपुट|सोर्स बदलो|source badlo","source"],
+  ["कहीं भी|कित्ते भी|कहीं पे भी|kahin bhi|kahi bhi|kitte bhi","anywhere"],
+  ["सब जगह ढूंढो|सब जगह ढूँढो|सैमसंग सर्च|sab jagah dhundo|samsung search","samsung search"],
+  ["(फिर से|दोबारा|फेर) (लिखो|लिख दो|लिख दे|टाइप करो)|(fir se|phir se|dobara|fer) (likho|likh do|likh de|type karo)","type again"],
+  ["(टीवी|tv)? ?(बंद|band) (करो|कर दो|कर दे|कर|karo|kar do|kar de|kar)|tv off karo","turn off the tv"],
+  ["(आवाज़|आवाज|volume) (बंद|band) (करो|कर दो|कर दे|कर)?|चुप|चुप करो|चुप करा दे|चुप कराओ|म्यूट|म्यूट करो|म्यूट कर दो|म्यूट कर दे|chup karo|chup kara do|mute karo|mute kar do|mute kar de","mute"],
+  ["चुनो|चुन लो|चुन ले|दबाओ|दबा दो|दबा दे|सिलेक्ट|सिलेक्ट करो|इसे चलाओ|इसको चलाओ|ये वाला|यो वाला|इसे खोलो|chuno|chun lo|dabao|daba do|daba de|select karo|ye wala|yo wala|ise chalao|isko chalao","select"]
+];
+var HI_DIR=[["ऊपर|ऊप्पर|upar|oopar|uppar","up"],["नीचे|नीच्चे|niche|neeche|nichche","down"],["दाएं|दाएँ|दायें|दाहिने|सीधे हाथ|सीधे|daaye|daayein|daye|dayen|seedhe|sidhe","right"],["बाएं|बाएँ|बायें|उल्टे हाथ|उल्टे|उलटे|baaye|baayein|baye|bayen|ulte|ulte haath","left"]];
+var HI_VERB=[ // sentence-final verbs → markers
+  ["चला दो|चला दे|चलाओ|चला|लगा दो|लगा दे|लगाओ|लगा|ला दे|दिखाओ|दिखा दो|दिखा दे|देखना है|देखनी है|देखना सै|बजाओ|बजा दो|बजा दे|सुनाओ|सुना दो|सुना दे|play karo|play kar do|play kar de|chala do|chala de|chalao|chala|laga do|laga de|lagao|la de|dikhao|dikha do|dikha de|dekhna hai|dekhni hai|bajao|baja do|baja de|sunao|suna do|suna de","§play"],
+  ["ढूंढो|ढूँढो|ढूंढ दो|ढूंढ दे|सर्च करो|सर्च कर दो|सर्च कर दे|खोजो|dhundo|dhoondo|dhund do|dhund de|search karo|search kar do|search kar de|khojo","§search"],
+  ["खोलो|खोल दो|खोल दे|खोल|चालू करो|चालू कर दे|open karo|open kar do|open kar de|kholo|khol do|khol de|khol|chalu karo","§open"]
+];
+var HI_UPDOWN=[["बढ़ाओ|बढ़ा दो|बढ़ा दे|बढ़ा|बधा दे|बधाओ|बधा|तेज़ करो|तेज करो|तेज़ कर दो|तेज कर दे|ऊँची करो|ऊंची कर दे|ज़्यादा करो|badhao|badha do|badha de|badha|tez karo|tej karo|tez kar do|tej kar de|unchi karo|zyada karo|up karo","up"],["कम करो|कम कर दो|कम कर दे|कम|घटाओ|घटा दो|घटा दे|धीमी करो|धीमी कर दे|धीमा करो|धीमा कर दे|हल्की करो|हल्की कर दे|kam karo|kam kar do|kam kar de|ghatao|ghata do|ghata de|dheemi karo|dheemi kar de|dheema karo|halki karo|down karo","down"]];
+var HI_FILL="भाई|भाई जी|रे|रै|जी|ज़रा|जरा|यार|प्लीज़|प्लीज|कृपया|तो|अब|एक बार|मेरे लिए|मुझे|मन्नै|मन्ने|मैंने|तू|आप|ज़रा सा|bhai|re|ji|zara|jara|yaar|please|plz|toh|ab|mere liye|mujhe|mannai|tu|aap";
+var HI_POST="पे|पर|पै|में|मैं|मे|के ऊपर|pe|par|pai|mein|me|main|ke upar";
+
+function hiNormalize(raw){
+  var t=String(raw||"").toLowerCase().normalize("NFC").replace(/[।,!?.'"“”]/g," ").replace(/\s+/g," ").trim();
+  if(!t) return t;
+  var i, k;
+  // plain English (e.g. in Hinglish mode) that already parses: leave it alone
+  if(!/[\u0900-\u097F]/.test(t) && !HINGLISH.test(t) && parseCommand(t).kind!=="unknown") return t;
+  for(k in DEV.digits) t=t.split(k).join(DEV.digits[k]);
+  for(i=0;i<HI_SPELL.length;i++) t=t.replace(W(HI_SPELL[i][0]),"$1"+HI_SPELL[i][1]);
+  t=t.replace(W(HI_FILL),"$1").replace(/\s+/g," ").trim();
+  t=t.replace(/(^|\s)(?:na|ना|नां)$/,"").trim()||t;
+  // corrections: "nahi, hulu pe" / "mera matlab ..."
+  var pre="";
+  var corr=t.match(/^(नहीं|नही|ना|nahi|nahin|na|koni|कोनी)\s+(.+)$/);
+  if(corr){ pre="no "; t=corr[2]; }
+  var mean=t.match(/^(मेरा मतलब|मतलब|mera matlab|matlab)\s+(.+)$/);
+  if(mean){ pre="i meant "; t=mean[2]; }
+  for(i=0;i<HI_WHOLE.length;i++){ if(WHOLE(HI_WHOLE[i][0]).test(t)) return (pre+HI_WHOLE[i][1]).trim(); }
+  // navigation: "neeche teen", "teen baar neeche"
+  for(i=0;i<HI_DIR.length;i++) t=t.replace(W(HI_DIR[i][0]),"$1"+HI_DIR[i][1]);
+  t=t.replace(/(^|\s)(baar|बार|bar)(?=\s|$)/g,"$1").replace(/\s+/g," ").trim();
+  var nv=t.match(/^(\d+) (up|down|left|right)( (jao|जाओ|ja|जा|karo|करो))?$/); if(nv) return pre+nv[2]+" "+nv[1];
+  nv=t.match(/^(up|down|left|right)( (\d+))?( (jao|जाओ|ja|जा|chalo|चलो|karo|करो))?( (\d+))?$/); if(nv) return pre+nv[1]+((nv[3]||nv[7])?" "+(nv[3]||nv[7]):"");
+  // volume
+  if(/(^|\s)volume(\s|$)/.test(t)){
+    var dir=null;
+    for(i=0;i<HI_UPDOWN.length;i++){ if(W(HI_UPDOWN[i][0]).test(t)){ dir=HI_UPDOWN[i][1]; break; } }
+    var num=(t.match(/\d+/)||[])[0];
+    if(!dir&&num) return pre+"set volume to "+num;
+    if(dir) return pre+"volume "+dir+(num?" "+num:"");
+  }
+  // hdmi / channel
+  var h=t.match(/hdmi ?(\d)/); if(h) return pre+"switch to hdmi "+h[1];
+  var c=t.match(/channel (\d+)/); if(c) return pre+"channel "+c[1];
+  if(/(^|\s)channel(\s|$)/.test(t)){ for(i=0;i<HI_UPDOWN.length;i++){ if(W(HI_UPDOWN[i][0]).test(t)) return pre+"channel "+HI_UPDOWN[i][1]; } }
+  // media: find the verb, the app, and the title
+  var verb=null;
+  for(i=0;i<HI_VERB.length&&!verb;i++){ var re=W(HI_VERB[i][0]); if(re.test(t)){ verb=HI_VERB[i][1]; t=t.replace(W(HI_VERB[i][0]),"$1"); } }
+  t=t.replace(/(^|\s)(tv|टीवी) (?:pe|par|पे|पर|पै|में|me|mein)(?=\s|$)/g,"$1").replace(/(^|\s)(?:को|ko|ku)(?=\s|$)/g,"$1").replace(/\s+/g," ").trim();
+  var app=findApp(t), appName="", title=t;
+  if(app){
+    appName=app.alias;
+    var before=t.slice(0,app.start), after=t.slice(app.end);
+    after=after.replace(new RegExp("^\\s*(?:"+HI_POST+")(?=\\s|$)"),"");
+    before=before.replace(new RegExp("(?:^|\\s)(?:"+HI_POST+")\\s*$"),"");
+    title=(before+" "+after).replace(/(^|\s)(?:का|की|के|ka|ki|ke|wala|वाला)(?=\s|$)/g,"$1").replace(/\s+/g," ").trim();
+  }
+  title=title.replace(/(^|\s)(?:मूवी|फिल्म|फ़िल्म|पिक्चर|शो|गाना|गाने|movie|film|picture|show|gaana|gaane)(?=\s|$)/g,"$1").replace(/\s+/g," ").trim();
+  if(/[ऀ-ॿ]/.test(title)) title=translit(title);
+  if(!verb && !app) return pre+(/[\u0900-\u097F]/.test(t)?translit(t):t);
+  if(!verb){ return pre+(title?title+" on "+appName:appName); }
+  if(verb==="§open"&&!title) return pre+(appName?"open "+appName:"open");
+  if(!title) return pre+(appName?"open "+appName:(verb==="§play"?"play":t));
+  var v=verb==="§search"?"search for ":"play ";
+  return (pre+v+title+(appName?" on "+appName:"")).trim();
+}
+
+/* English assistant replies → Hindi for talk-back */
+var HI_SAY=[
+  [/I think you said ([^.]+)\./g,"शायद आपने $1 कहा।"],
+  [/Find “([^”]*)” on Samsung search across all your apps\?/g,"सैमसंग सर्च में “$1” ढूंढूं?"],
+  [/Find “([^”]*)” on ([^?]+)\?/g,"$2 पर “$1” चलाऊँ?"],
+  [/Opening ([^.]+)\./g,"$1 खोल रहा हूँ।"],
+  [/Which app should I use for “([^”]*)”\?.*$/g,"“$1” किस ऐप में चलाऊँ? नेटफ्लिक्स, यूट्यूब, प्राइम बोलिए, या “कहीं भी”।"],
+  [/If (.+?) asks who's watching, pick your profile\. Is .+? on its home screen\?/g,"अगर $1 प्रोफ़ाइल पूछे तो चुन लीजिए। क्या $1 खुल गया?"],
+  [/Is (.+?) open on its home screen\?/g,"क्या $1 खुल गया?"],
+  [/Is (.+?)'s search screen open\? If not, steer there with the arrows, then say yes\./g,"क्या $1 का सर्च खुल गया? नहीं तो ऊपर नीचे बोलकर वहाँ ले चलिए, फिर हाँ बोलिए।"],
+  [/Is the Samsung search box open\?/g,"क्या सैमसंग सर्च खुल गया?"],
+  [/Results for “([^”]*)”.*$/g,"“$1” के नतीजे आ गए होंगे। नीचे या दाएँ बोलकर चुनिए, फिर ओके बोलिए। लिखा न दिखे तो “फिर से लिखो” बोलिए।"],
+  [/Enjoy!/g,"मज़े कीजिए!"],[/OK, stopped\./g,"ठीक है, रोक दिया।"],[/Cancelled\./g,"रद्द कर दिया।"],[/OK, I won't\./g,"ठीक है, नहीं करूँगा।"],
+  [/Turn off the TV\?/g,"टीवी बंद कर दूँ?"],
+  [/Sorry, I didn't catch a command\..*$/g,"माफ़ कीजिए, समझ नहीं आया। जैसे बोलिए: नेटफ्लिक्स पे स्ट्रेंजर थिंग्स चला दो।"],
+  [/Sorry, say yes, try again, or stop\./g,"हाँ, फिर से, या रहने दो बोलिए।"],
+  [/OK\. Steer it with the arrows.*$/g,"ठीक है। ऊपर, नीचे, दाएँ, बाएँ बोलकर ले चलिए, फिर हाँ बोलिए।"],
+  [/Got it, ([^.]+)\. Say yes to go\./g,"ठीक है, $1। चलाऊँ तो हाँ बोलिए।"],
+  [/Updated.*Say yes to go\./g,"बदल दिया। चलाऊँ तो हाँ बोलिए।"],
+  [/OK — tell me what to change.*$/g,"ठीक है, बताइए क्या बदलूँ, जैसे “हुलु पे” या “मेरा मतलब द ऑफिस”।"],
+  [/Using Samsung search\. Say yes to go\./g,"सैमसंग सर्च से ढूंढता हूँ। हाँ बोलिए।"],
+  [/Say yes to go, or tell me what to change\./g,"हाँ बोलिए, या बताइए क्या बदलूँ।"],
+  [/Typed it again\./g,"फिर से लिख दिया।"],[/Trying that again\./g,"फिर से कोशिश करता हूँ।"],[/Switching to Samsung search\./g,"सैमसंग सर्च पर जा रहा हूँ।"],
+  [/Setting volume to (\d+)\./g,"आवाज़ $1 पर कर रहा हूँ।"],[/Go to channel (\d+)/g,"चैनल $1 लगा रहा हूँ।"],
+  [/I'm not connected to the TV yet.*$/g,"अभी टीवी से कनेक्ट नहीं है। कनेक्ट दबाइए।"],[/What should I search for\?/g,"क्या ढूंढूं?"],
+  [/I don't know the app “([^”]*)”, so I'll use Samsung search\./g,"“$1” ऐप नहीं पता, सैमसंग सर्च से ढूंढता हूँ।"],
+  [/Saved\. I'll use those steps for ([^.]+)\./g,"सेव हो गया। अब $1 के लिए यही तरीका इस्तेमाल करूँगा।"]
+];
+function toHindi(s){ for(var i=0;i<HI_SAY.length;i++) s=s.replace(HI_SAY[i][0],HI_SAY[i][1]); return s; }
+
+if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:toHindi,parseCommand:parseCommand,parseReply:parseReply,parseNav:parseNav,findApp:findApp,APPS:APPS,norm:norm};
+
+</script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var store = {
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+    del:function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  };
+  function log(m){ var l=$("log"); l.textContent = new Date().toLocaleTimeString()+"  "+m+"\n"+l.textContent.slice(0,6000); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  /* ================= TV CONNECTION ================= */
+  var NAME = btoa("Ronit Voice Remote"), ws=null, connected=false;
+  function status(state, txt){ $("dot").className="dot"+(state==="on"?" on":state==="wait"?" wait":""); $("statusTxt").textContent=txt; }
+  $("ip").value = store.get("tv_ip") || "192.168.1.66";
+
+  function open(secure){
+    var ip=$("ip").value.trim();
+    if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ status("off","Enter the TV's IP (Settings › General › Network › Network Status › IP Settings)"); return; }
+    store.set("tv_ip",ip);
+    if(ws){ try{ ws.onclose=null; ws.close(); }catch(e){} }
+    var token=store.get("tv_token_"+ip);
+    var url=(secure?"wss://"+ip+":8002":"ws://"+ip+":8001")+"/api/v2/channels/samsung.remote.control?name="+NAME+(secure&&token?"&token="+token:"");
+    status("wait",(secure?"Connecting securely…":"Connecting…")+" — if the TV asks, choose Allow");
+    log("open "+url.replace(/token=\w+/,"token=…"));
+    $("certLink").href="https://"+ip+":8002/api/v2/";
+    var sock; try{ sock=new WebSocket(url); }catch(e){ log("error "+e.message); fallback(secure); return; }
+    ws=sock;
+    var timer=setTimeout(function(){ if(!connected){ log("timeout"); try{sock.close();}catch(e){} } },30000);
+    setTimeout(function(){
+      if(connected||ws!==sock) return;
+      var framed=false; try{ framed=(window.self!==window.top); }catch(e){ framed=true; }
+      status("off", framed
+        ? "This copy is running inside claude.ai, which blocks connections to your TV and the microphone. Open the remote from its GitHub link or the downloaded file instead."
+        : "Still connecting… check that the TV is on, on the same Wi-Fi, and that you allowed this device on the TV.");
+    },12000);
+    sock.onmessage=function(ev){
+      var d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
+      log("← "+(d.event||"msg"));
+      if(d.event==="ms.channel.connect"){
+        clearTimeout(timer); connected=true;
+        if(d.data&&d.data.token){ store.set("tv_token_"+ip,d.data.token); log("pairing token saved"); }
+        $("certHint").classList.add("hide");
+        status("on","Connected to "+ip+(secure?" (secure)":""));
+      } else if(d.event==="ms.channel.unauthorized"){
+        clearTimeout(timer);
+        status("off","TV denied access. TV: Settings › General › External Device Manager › Device Connection Manager — allow this device, then Connect.");
+      }
+    };
+    sock.onerror=function(){ log("socket error"); };
+    sock.onclose=function(){
+      clearTimeout(timer); var was=connected; connected=false;
+      if(was){ status("off","Disconnected — tap Connect"); return; }
+      fallback(secure);
+    };
+  }
+  function fallback(secure){
+    if(secure){ log("secure port failed, trying 8001"); $("certHint").classList.remove("hide"); open(false); }
+    else status("off","Couldn't reach the TV. Check the IP, that the TV is on, and that your phone is on the same Wi-Fi.");
+  }
+  function send(obj){
+    if(!ws||ws.readyState!==1){ status("off","Not connected — tap Connect"); return false; }
+    ws.send(JSON.stringify(obj)); return true;
+  }
+  var recorder=null; // teach mode hook
+  function key(k){
+    if(recorder) recorder(k);
+    if(send({method:"ms.remote.control",params:{Cmd:"Click",DataOfCmd:k,Option:"false",TypeOfRemote:"SendRemoteKey"}})){
+      if(navigator.vibrate) navigator.vibrate(12);
+      log("→ "+k); return true;
+    }
+    return false;
+  }
+  async function keys(k,n,gap){ for(var i=0;i<(n||1);i++){ if(cancelled) return; key(k); await sleep(gap||170); } }
+  function launch(appKey){
+    var a=APPS[appKey], ip=$("ip").value.trim();
+    if(!connected){ status("off","Not connected — tap Connect"); return false; }
+    // This TV opens apps through its web API (tested on UN75TU7000); the socket message is a backup.
+    try{ fetch("https://"+ip+":8002/api/v2/applications/"+a.id,{method:"POST",mode:"no-cors"}).catch(function(){ log("launch via 8002 failed"); }); }catch(e){}
+    send({method:"ms.channel.emit",params:{event:"ed.apps.launch",to:"host",data:{appId:a.id,action_type:a.type||"NATIVE_LAUNCH"}}});
+    log("→ launch "+a.name); return true;
+  }
+  function typeText(t){
+    var b64=btoa(unescape(encodeURIComponent(t)));
+    if(send({method:"ms.remote.control",params:{Cmd:b64,DataOfCmd:"base64",TypeOfRemote:"SendInputString"}})){
+      send({method:"ms.remote.control",params:{TypeOfRemote:"SendInputEnd"}});
+      log("→ text \""+t+"\""); return true;
+    }
+    return false;
+  }
+
+  /* ================= SPEECH OUT ================= */
+  function say(text, then){
+    if(typeof LANG!=="undefined"&&LANG!=="en-US") text=toHindi(text);
+    $("sayTxt").textContent=text;
+    if(!$("optTalk").checked||!window.speechSynthesis){ if(then) setTimeout(then,150); return; }
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text.replace(/[“”]/g,'"')); u.rate=1.05; u.lang=(typeof LANG!=="undefined"&&LANG!=="en-US")?"hi-IN":"en-US";
+      var fired=false, fin=function(){ if(!fired){ fired=true; if(then) setTimeout(then,250); } };
+      u.onend=fin; u.onerror=fin; setTimeout(fin, 900+text.length*75);
+      speechSynthesis.speak(u);
+    }catch(e){ if(then) then(); }
+  }
+
+  /* ================= SPEECH IN ================= */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, listening=false, keepListening=false;
+  var LANG=store.get("lang")||"en-US";
+  $("optLang").value=LANG;
+  $("optLang").onchange=function(){ LANG=$("optLang").value; store.set("lang",LANG); say(LANG==="en-US"?"English commands on.":"ठीक है, अब हिन्दी या हरियाणवी में बोलिए।"); };
+  function setMic(on){ listening=on; $("micBtn").classList.toggle("live",on); $("micBtn").textContent=on?"⏺":"🎙️"; }
+  function listen(){
+    if(!SR){ $("heard").innerHTML="Voice input isn't available in this browser. Tap the text box and use your keyboard's 🎤 mic key instead."; $("cmdTxt").focus(); return; }
+    if(listening) return;
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    rec=new SR(); rec.lang=LANG; rec.interimResults=true; rec.maxAlternatives=4; rec.continuous=false;
+    rec.onresult=function(ev){
+      var r=ev.results[ev.results.length-1];
+      $("heard").innerHTML="Hearing: <b>"+esc(r[0].transcript)+"</b>";
+      if(r.isFinal){
+        var alts=[]; for(var i=0;i<r.length;i++) alts.push(r[i].transcript);
+        handle(alts);
+      }
+    };
+    rec.onerror=function(e){
+      log("mic: "+e.error);
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){ keepListening=false; $("heard").innerHTML="Microphone blocked. Allow mic access for this page, or tap the text box and use your keyboard's 🎤 key."; }
+    };
+    rec.onend=function(){ setMic(false); if(keepListening&&(mode==="nav"||mode==="ask")) setTimeout(listen,300); };
+    try{ rec.start(); setMic(true); }catch(e){ log("mic start failed: "+e.message); }
+  }
+  function stopListening(){ keepListening=false; try{ if(rec) rec.abort(); }catch(e){} setMic(false); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function autoListen(){ if($("optAuto").checked&&SR){ keepListening=(mode==="nav"||mode==="ask"); listen(); } }
+
+  $("micBtn").onclick=function(){ if(listening) stopListening(); else { keepListening=(mode==="nav"||mode==="ask"); listen(); } };
+  $("cmdGo").onclick=function(){ var t=$("cmdTxt").value.trim(); if(t){ $("cmdTxt").value=""; handle([t]); } };
+  $("cmdTxt").addEventListener("keydown",function(e){ if(e.key==="Enter") $("cmdGo").click(); });
+
+  /* ================= ASSISTANT STATE ================= */
+  var mode="idle", plan=null, cancelled=false, askResolve=null, navResolve=null, pendingTitle=null;
+  function show(id,on){ $(id).classList.toggle("hide",!on); }
+  function setMode(m){ mode=m; show("planPanel",m==="plan"); show("askPanel",m==="ask"); show("navPanel",m==="nav"); }
+
+  // app selectors
+  var appOpts='<option value="">Samsung search (all apps)</option>'+Object.keys(APPS).map(function(k){ return '<option value="'+k+'">'+APPS[k].name+'</option>'; }).join("");
+  $("planApp").innerHTML=appOpts;
+  $("teachApp").innerHTML=Object.keys(APPS).map(function(k){ return '<option value="'+k+'">'+APPS[k].name+'</option>'; }).join("");
+  $("appGrid").innerHTML=["youtube","netflix","prime","appletv","disney","hulu","tubi","spotify"].map(function(k){ return '<button data-app="'+k+'">'+APPS[k].name.replace(" Video","").replace("Samsung ","")+'</button>'; }).join("");
+
+  /* ---------- recipes ---------- */
+  function customRecipe(app){ try{ return JSON.parse(store.get("recipe_"+app)||"null"); }catch(e){ return null; } }
+  function buildSteps(app,title){
+    var s=[];
+    if(!app){
+      s.push({t:"key",k:"KEY_HOME",label:"Go to the Samsung home bar"});
+      s.push({t:"wait",ms:1800});
+      s.push({t:"key",k:"KEY_LEFT",n:12,label:"Move to the left end of the bar"});
+      s.push({t:"key",k:"KEY_RIGHT",n:2,label:"Move to the 🔍 Search icon"});
+      s.push({t:"key",k:"KEY_ENTER",label:"Open Samsung search"});
+      s.push({t:"wait",ms:1800});
+      s.push({t:"ask",q:"Is the Samsung search box open?"});
+      s.push({t:"type",label:"Type “"+title+"”"});
+      s.push({t:"wait",ms:2500});
+      s.push({t:"nav",q:"Results for “"+title+"” should be showing from all your apps. Tell me where to go — say down, right, then select."});
+      return s;
+    }
+    var a=APPS[app];
+    s.push({t:"launch",label:"Open "+a.name});
+    s.push({t:"wait",ms:a.wait,label:"Wait for "+a.name+" to load"});
+    s.push({t:"ask",q:a.profile?"If "+a.name+" asks who's watching, pick your profile. Is "+a.name+" on its home screen?":"Is "+a.name+" open on its home screen?"});
+    var custom=customRecipe(app);
+    if(custom&&custom.length){
+      custom.forEach(function(k){ s.push({t:"key",k:k,label:"Your saved step: "+k.replace("KEY_","").toLowerCase()}); if(k==="KEY_ENTER") s.push({t:"wait",ms:900}); });
+    } else {
+      s.push({t:"key",k:"KEY_LEFT",label:"Open the side menu"});
+      s.push({t:"wait",ms:800});
+      s.push({t:"key",k:"KEY_UP",n:8,label:"Move up to Search"});
+      s.push({t:"key",k:"KEY_ENTER",label:"Open Search"});
+    }
+    s.push({t:"wait",ms:1600});
+    s.push({t:"ask",q:"Is "+a.name+"'s search screen open? If not, steer there with the arrows, then say yes."});
+    s.push({t:"type",label:"Type “"+title+"”"});
+    s.push({t:"wait",ms:2200});
+    s.push({t:"nav",q:"Results for “"+title+"” should be up. If the text didn't appear, say “type again”. Otherwise say down or right to pick it, then select."});
+    return s;
+  }
+  function renderSteps(){
+    var html=plan.steps.map(function(st,i){
+      if(st.t==="wait") return "";
+      var label=st.label||(st.t==="ask"?"Check with you: "+st.q:st.t==="nav"?"Help you pick it and play":"");
+      var cls=i<plan.idx?"done":i===plan.idx?"active":"";
+      var ic=i<plan.idx?"✓":i===plan.idx?"▶":st.t==="ask"?"?":"•";
+      return '<li class="'+cls+'"><span class="ic">'+ic+'</span><span>'+esc(label)+'</span></li>';
+    }).join("");
+    $("planSteps").innerHTML=html;
+    var mini=document.getElementById("miniSteps"); if(mini) mini.innerHTML=html;
+  }
+
+  /* ---------- plan creation ---------- */
+  function proposePlan(title,app,note){
+    plan={title:title,app:app||"",steps:buildSteps(app||null,title),idx:-1};
+    cancelled=false; hidePlanButtons(false);
+    $("planTitle").value=title; $("planApp").value=plan.app;
+    renderSteps(); setMode("plan");
+    var where=app?APPS[app].name:"Samsung search across all your apps";
+    say((note?note+" ":"")+"Find “"+title+"” on "+where+"?", function(){ autoListenPlan(); });
+  }
+  function autoListenPlan(){ if($("optAuto").checked&&SR&&mode==="plan") listen(); }
+  function rebuild(){ if(!plan) return; plan.title=$("planTitle").value.trim(); plan.app=$("planApp").value; plan.steps=buildSteps(plan.app||null,plan.title); plan.idx=-1; renderSteps(); }
+  $("planTitle").addEventListener("input",rebuild);
+  $("planApp").addEventListener("change",rebuild);
+  $("planGo").onclick=function(){ rebuild(); if(!plan.title){ say("What should I search for?"); return; } runPlan(); };
+  $("planCancel").onclick=function(){ cancelAll("Cancelled."); };
+
+  function cancelAll(msg){
+    cancelled=true; stopListening();
+    if(askResolve){ var r=askResolve; askResolve=null; r("cancel"); }
+    if(navResolve){ var n=navResolve; navResolve=null; n(); }
+    setMode("idle"); hidePlanButtons(false); plan=null; if(msg) say(msg);
+  }
+
+  /* ---------- runner ---------- */
+  async function runPlan(){
+    if(!connected){ say("I'm not connected to the TV yet. Enter its IP address and tap Connect."); return; }
+    cancelled=false; stopListening();
+    remember((plan.app?"Play "+plan.title+" on "+APPS[plan.app].name:"Find "+plan.title));
+    setMode("run"); show("planPanel",true); hidePlanButtons(true);
+    var segStart=0, i=0;
+    while(i<plan.steps.length){
+      if(cancelled) return;
+      plan.idx=i; renderSteps();
+      var st=plan.steps[i];
+      if(st.label&&st.t!=="wait") $("sayTxt").textContent=st.label+"…";
+      if(st.t==="launch"){ launch(plan.app); }
+      else if(st.t==="key"){ await keys(st.k,st.n||1); }
+      else if(st.t==="wait"){ await sleep(st.ms); }
+      else if(st.t==="type"){ typeText(plan.title); await sleep(400); }
+      else if(st.t==="ask"){
+        var ans=await ask(st.q);
+        if(ans==="cancel"){ cancelAll("OK, stopped."); return; }
+        if(ans==="universal"){ var t=plan.title; plan={title:t,app:"",steps:buildSteps(null,t),idx:-1}; $("planApp").value=""; segStart=0; i=0; say("Switching to Samsung search."); await sleep(1200); continue; }
+        if(ans==="retry"){ i=segStart; say("Trying that again."); await sleep(900); continue; }
+        segStart=i+1;
+      }
+      else if(st.t==="nav"){
+        await navMode(st.q);
+        if(cancelled) return;
+      }
+      i++;
+    }
+    plan.idx=plan.steps.length; renderSteps();
+    setMode("idle"); hidePlanButtons(false); plan=null;
+  }
+  function hidePlanButtons(h){ $("planGo").parentNode.classList.toggle("hide",h); $("planTitle").disabled=h; $("planApp").disabled=h; }
+
+  function ask(q){
+    return new Promise(function(res){
+      askResolve=res; setMode("ask"); show("planPanel",true);
+      $("askTxt").textContent=q;
+      say(q,autoListen);
+    });
+  }
+  function answer(a){
+    if(!askResolve) return;
+    var r=askResolve; askResolve=null; stopListening();
+    setMode("run"); show("planPanel",true); r(a);
+  }
+  document.querySelectorAll("[data-ans]").forEach(function(b){ b.onclick=function(){ answer(b.dataset.ans); }; });
+
+  function navMode(q){
+    return new Promise(function(res){
+      navResolve=res; setMode("nav"); show("planPanel",true);
+      $("navTxt").textContent=q;
+      say(q,autoListen);
+    });
+  }
+  function navFinish(){
+    if(!navResolve) return;
+    var r=navResolve; navResolve=null; stopListening();
+    say("Enjoy!"); setMode("idle"); hidePlanButtons(false); r();
+  }
+  $("navDone").onclick=navFinish;
+  $("retype").onclick=function(){ if(plan){ typeText(plan.title); say("Typed it again."); } };
+
+  /* ---------- utterance handling ---------- */
+  function pickBest(alts){
+    for(var i=0;i<alts.length;i++){ var p=parseCommand(alts[i]); if(p.kind!=="unknown") return {p:p,text:alts[i]}; }
+    return {p:parseCommand(alts[0]),text:alts[0]};
+  }
+  function heard(t){ $("heard").innerHTML="You said: <b>"+esc(t)+"</b>"; }
+
+  function handle(alts){
+    var orig=alts;
+    if(LANG!=="en-US"){
+      alts=alts.map(hiNormalize).concat(alts).filter(function(x,i,a){ return x&&a.indexOf(x)===i; });
+    }
+    var text=alts[0]; heard(orig[0]+(alts[0]!==orig[0]?"  →  "+alts[0]:""));
+
+    if(mode==="ask"&&!plan){
+      // a simple yes/no confirmation (e.g. "Turn off the TV?")
+      var r0=null; for(var q=0;q<alts.length&&!r0;q++) r0=parseReply(alts[q]);
+      if(r0==="yes"){ answer("yes"); return; }
+      answer("cancel");
+      if(r0) return;
+      // anything else is a new command: fall through and handle it
+    }
+    if(mode==="ask"){
+      for(var i=0;i<alts.length;i++){ var r=parseReply(alts[i]); if(r==="no"){ say("OK. Steer it with the arrows, or say up, down, left, right, select. Say yes when it's ready, or “try again”.",autoListen); return; } if(r){ answer(r); return; } }
+      for(var j=0;j<alts.length;j++){ var nv=parseNav(alts[j]); if(nv){ keys(nv.keys[0],nv.n); heard(alts[j]+" → "+nv.label); return; } }
+      say("Sorry, say yes, try again, or stop.",autoListen); return;
+    }
+
+    if(mode==="nav"){
+      for(var a=0;a<alts.length;a++){
+        var t=norm(alts[a]);
+        if(/^(done|im done|thats it|thanks|thank you|stop listening|its playing|perfect|great|got it)$/.test(t)){ navFinish(); return; }
+        if(/^(type (it )?again|retype|type it|re type)$/.test(t)){ typeText(plan.title); say("Typed it again."); return; }
+        var n2=parseNav(alts[a]); if(n2){ keys(n2.keys[0],n2.n); heard(alts[a]+" → "+n2.label); return; }
+      }
+      var b2=pickBest(alts);
+      if(b2.p.kind==="key"){ runSimple(b2.p); return; }
+      if(b2.p.kind==="search"||b2.p.kind==="open"){ navResolve=null; cancelled=true; setMode("idle"); setTimeout(function(){ cancelled=false; act(b2.p); },50); return; }
+      return; // ignore noise while navigating
+    }
+
+    if(mode==="plan"){
+      for(var c=0;c<alts.length;c++){
+        var rr=parseReply(alts[c]);
+        if(rr==="yes"){ $("planGo").click(); return; }
+        if(rr==="cancel"||rr==="no"){ if(rr==="no"){ say("OK — tell me what to change, like “on Netflix” or “I meant The Office”.",autoListenPlan); return; } cancelAll("Cancelled."); return; }
+        if(rr==="universal"){ $("planApp").value=""; rebuild(); say("Using Samsung search. Say yes to go.",autoListenPlan); return; }
+      }
+      // correction to the pending plan
+      var best=pickBest(alts), p=best.p, t2=norm(best.text);
+      var onlyApp=t2.match(/^(no |not )?(on|in|use|using|with|i said|i meant)?\s*(.+)$/);
+      var hit=onlyApp?findApp(onlyApp[3]):null;
+      if(hit&&norm(onlyApp[3]).length<=hit.alias.length+2){ $("planApp").value=hit.key; rebuild(); say("Got it, "+APPS[hit.key].name+". Say yes to go.",autoListenPlan); return; }
+      if(p.kind==="search"){ $("planTitle").value=p.title; if(p.app) $("planApp").value=p.app; rebuild(); say("Updated: “"+plan.title+"”"+(plan.app?" on "+APPS[plan.app].name:"")+". Say yes to go.",autoListenPlan); return; }
+      if(p.kind==="fragment"||(p.correction&&p.kind==="unknown")){ $("planTitle").value=p.text; rebuild(); say("Updated to “"+plan.title+"”. Say yes to go.",autoListenPlan); return; }
+      if(p.kind==="key"||p.kind==="open"){ cancelAll(); act(p); return; }
+      say("Say yes to go, or tell me what to change.",autoListenPlan); return;
+    }
+
+    if(mode==="run") return;
+    var b=pickBest(alts);
+    act(b.p,b.text);
+  }
+
+  function act(p){
+    if(pendingTitle&&p.kind!=="search"){
+      // answering "which app?"
+      var hitApp=p.kind==="open"?p.app:null;
+      var t=norm(p.text||"");
+      if(hitApp||/^(anywhere|any|everywhere|samsung|samsung search|search|dont know|i dont know|whatever)$/.test(t)){
+        var title=pendingTitle; pendingTitle=null; proposePlan(title,hitApp||""); return;
+      }
+    }
+    pendingTitle=null;
+    if(p.kind==="unknown"||p.kind==="fragment"){ say("Sorry, I didn't catch a command. Try “play Stranger Things on Netflix”."); return; }
+    if(p.kind==="key"){
+      if(p.confirm){
+        plan=null; setMode("ask"); $("askTxt").textContent=p.label+"?";
+        askResolve=function(a){ setMode("idle"); if(a==="yes"){ runSimple(p); } else say("OK, I won't."); };
+        say(p.label+"?",autoListen); return;
+      }
+      runSimple(p); return;
+    }
+    if(p.kind==="digits"){ (async function(){ for(var i=0;i<p.digits.length;i++){ key("KEY_"+p.digits[i]); await sleep(250); } key("KEY_ENTER"); })(); say(p.label); remember(p.label); return; }
+    if(p.kind==="volset"){ (async function(){ say("Setting volume to "+p.level+"."); cancelled=false; await keys("KEY_VOLDOWN",50,90); await sleep(300); await keys("KEY_VOLUP",p.level,140); })(); remember(p.label); return; }
+    if(p.kind==="open"){
+      if(!connected){ say("I'm not connected to the TV yet. Enter its IP and tap Connect."); return; }
+      launch(p.app); say("Opening "+APPS[p.app].name+"."); remember("Open "+APPS[p.app].name); return;
+    }
+    if(p.kind==="search"){
+      if(p.app){ proposePlan(p.title,p.app,p.fuzzy?"I think you said "+APPS[p.app].name+".":""); return; }
+      if(p.unknownApp){ proposePlan(p.title,"","I don't know the app “"+p.unknownApp+"”, so I'll use Samsung search."); return; }
+      pendingTitle=p.title;
+      say("Which app should I use for “"+p.title+"”? Say Netflix, YouTube, Prime… or “anywhere”.",function(){ if($("optAuto").checked&&SR) listen(); });
+      return;
+    }
+  }
+  function runSimple(p){
+    if(!connected){ say("I'm not connected to the TV yet."); return; }
+    cancelled=false; keys(p.keys[0],p.n||1); $("sayTxt").textContent=p.label+" ✓"; remember(p.label);
+  }
+
+  /* ---------- recent commands ---------- */
+  function remember(label){
+    var list=[]; try{ list=JSON.parse(store.get("recent")||"[]"); }catch(e){}
+    list=[label].concat(list.filter(function(x){ return x!==label; })).slice(0,6);
+    store.set("recent",JSON.stringify(list)); drawRecent();
+  }
+  function drawRecent(){
+    var list=[]; try{ list=JSON.parse(store.get("recent")||"[]"); }catch(e){}
+    $("recent").innerHTML=list.map(function(x){ return '<button class="chip">'+esc(x)+'</button>'; }).join("");
+    $("recent").querySelectorAll(".chip").forEach(function(b){ b.onclick=function(){ handle([b.textContent]); }; });
+  }
+  drawRecent();
+
+  /* ---------- teach mode ---------- */
+  var recorded=[];
+  function teachInfo(){
+    var app=$("teachApp").value, c=customRecipe(app);
+    $("teachInfo").textContent = recorder ? "Recording: "+(recorded.length?recorded.map(function(k){return k.replace("KEY_","");}).join(" › "):"(press buttons on the remote below)")
+      : c ? "Saved steps for "+APPS[app].name+": "+c.map(function(k){return k.replace("KEY_","");}).join(" › ") : "Using default steps (Left › Up ×8 › OK).";
+  }
+  $("teachApp").onchange=teachInfo;
+  $("teachLaunch").onclick=function(){ launch($("teachApp").value); };
+  $("teachRec").onclick=function(){
+    if(recorder){ recorder=null; $("teachRec").textContent="● Start recording"; $("teachRec").classList.remove("rec"); $("teachSave").disabled=true; teachInfo(); return; }
+    recorded=[]; recorder=function(k){ recorded.push(k); teachInfo(); };
+    $("teachRec").textContent="■ Stop"; $("teachRec").classList.add("rec"); $("teachSave").disabled=false; teachInfo();
+  };
+  $("teachSave").onclick=function(){
+    var app=$("teachApp").value;
+    if(recorded.length){ store.set("recipe_"+app,JSON.stringify(recorded)); say("Saved. I'll use those steps for "+APPS[app].name+"."); }
+    recorder=null; $("teachRec").textContent="● Start recording"; $("teachRec").classList.remove("rec"); $("teachSave").disabled=true; teachInfo();
+  };
+  $("teachReset").onclick=function(){ var app=$("teachApp").value; store.del("recipe_"+app); teachInfo(); };
+  teachInfo();
+
+  /* ---------- remote buttons ---------- */
+  document.querySelectorAll("[data-k]").forEach(function(b){
+    var k=b.dataset.k;
+    if(b.hasAttribute("data-repeat")){
+      var t1,t2,stop=function(){ clearTimeout(t1); clearInterval(t2); };
+      b.addEventListener("pointerdown",function(e){ e.preventDefault(); key(k); t1=setTimeout(function(){ t2=setInterval(function(){ key(k); },140); },400); });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ b.addEventListener(ev,stop); });
+    } else b.addEventListener("click",function(){ key(k); });
+  });
+  document.querySelectorAll("[data-app]").forEach(function(b){ b.addEventListener("click",function(){ launch(b.dataset.app); }); });
+  $("connectBtn").onclick=function(){ open(true); };
+  $("sendTxt").onclick=function(){ var t=$("txt").value; if(t){ typeText(t); $("txt").value=""; } };
+  $("sendCustom").onclick=function(){ var k=$("custom").value.trim().toUpperCase(); if(k) key(k.indexOf("KEY_")===0?k:"KEY_"+k); };
+  $("forget").onclick=function(){ var ip=$("ip").value.trim(); store.del("tv_token_"+ip); log("pairing forgotten for "+ip); };
+
+  if(!SR) $("heard").textContent="Tip: if the mic button doesn't work here, tap the text box and use your keyboard's 🎤 key.";
+  if($("ip").value) open(true);
+})();
+</script>
+</body>
+</html>
