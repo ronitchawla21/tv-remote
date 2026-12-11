@@ -667,6 +667,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
         canRead=null; checks(); appState(APPS.youtube.id).then(checks);
       } else if(d.event==="ms.remote.imeStart"){ IME.open=true; IME.text=""; IME.t=Date.now(); IME.seen=true; log("TV keyboard opened");
       } else if(d.event==="ms.remote.imeUpdate"){ IME.open=true; IME.text=decodeIme(d.data); IME.t=Date.now(); IME.seen=true; log("TV keyboard shows \""+IME.text+"\"");
+      } else if(d.event==="ms.remote.imeDone"){ IME.done=Date.now(); IME.open=true; log("TV accepted the text");
       } else if(d.event==="ms.remote.imeEnd"){ IME.open=false; IME.t=Date.now(); log("TV keyboard closed");
       } else if(d.event==="ms.channel.unauthorized"){
         clearTimeout(timer);
@@ -720,7 +721,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
   //    what text is in it, and when it closes. Apps with their own keyboard (YouTube, Netflix) send nothing.
   // 2) App status over the TV's web API: running / visible. Readable only when this page
   //    runs from https://<tv>:8002 (the TV sends no CORS headers).
-  var IME={open:false,text:"",t:0,seen:false}, canRead=null;
+  var IME={open:false,text:"",t:0,seen:false,done:0}, canRead=null;
   function decodeIme(x){ if(x==null) return ""; x=String(x); try{ return decodeURIComponent(escape(atob(x))); }catch(e){ return x; } }
   function squash(x){ return String(x||"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,""); }
   function sameText(shown,want){ var a=squash(shown),b=squash(want); return !!b&&(a===b||a.indexOf(b)>=0); }
@@ -739,8 +740,8 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
   function checks(){
     var el=$("checksTxt"); if(!el) return;
     if(!connected){ el.textContent=""; return; }
-    if(canRead) el.innerHTML="✓ Smart checks on: I can see which app is open and what's typed in the TV's search box.";
-    else if(canRead===false) el.innerHTML="Smart checks: I can see what's typed in the TV's search box, but not which app is open. <a href='#' id='smartHowLink'>Turn on app checks</a>";
+    if(canRead) el.innerHTML="✓ Smart checks on: I can see which app is open and whether the TV's search box got the text.";
+    else if(canRead===false) el.innerHTML="Smart checks: I can see whether the TV's search box got the text, but not which app is open. <a href='#' id='smartHowLink'>Turn on app checks</a>";
     else el.textContent="Smart checks: testing…";
     var l=$("smartHowLink"); if(l) l.onclick=function(e){ e.preventDefault(); $("smartHelp").classList.toggle("hide"); };
   }
@@ -755,11 +756,14 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
   async function typeVerified(t){
     if(!IME.open) await waitFor(function(){ return IME.open; },2500);
     if(!IME.open) return {r:"noime"};
+    // The TV answers a typed string with imeDone (accepted) and sometimes imeUpdate (the text it now shows).
     for(var n=0;n<2;n++){
-      var before=IME.t; sendString(t); log("→ text \""+t+"\" (checking)");
-      if(await waitFor(function(){ return IME.t>before&&sameText(IME.text,t); },3000)){ log("✓ TV shows \""+IME.text+"\""); await sleep(300); sendEnd(); return {r:"ok"}; }
+      var before=Date.now(); sendString(t); log("→ text \""+t+"\" (checking)");
+      var got=await waitFor(function(){ return IME.done>=before||(IME.t>=before&&squash(IME.text)); },3000);
+      if(got&&IME.t>=before&&squash(IME.text)&&!sameText(IME.text,t)) continue; // TV shows different text: retry once
+      if(got){ log("✓ TV accepted \""+t+"\""); await sleep(300); sendEnd(); return {r:"ok"}; }
     }
-    return {r:"mismatch",shown:IME.text};
+    return IME.t>0&&squash(IME.text)&&!sameText(IME.text,t) ? {r:"mismatch",shown:IME.text} : {r:"noack"};
   }
   var SEARCH_URL={youtube:"https://www.youtube.com/results?search_query=",netflix:"https://www.netflix.com/search?q=",prime:"https://www.amazon.com/s?i=instant-video&k=",
     appletv:"https://tv.apple.com/search?term=",hulu:"https://www.hulu.com/search?q=",tubi:"https://tubitv.com/search/",spotify:"https://open.spotify.com/search/"};
@@ -937,13 +941,15 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
       else if(st.t==="type"){
         var tr=await typeVerified(plan.title);
         if(cancelled) return;
-        if(tr.r==="ok"){ st.res="ok"; plan.typed=true; say("The TV shows “"+plan.title+"” in the search box."); await sleep(1200); }
+        if(tr.r==="ok"){ st.res="ok"; plan.typed=true; say("The TV took “"+plan.title+"” in its search box."); await sleep(1200); }
         else {
           var nm=plan.app?APPS[plan.app].name:"Samsung search";
-          var q=tr.r==="mismatch"
+          var q=tr.r==="noack"
+            ? "The TV's search box is open, but it didn't confirm it got “"+plan.title+"”. Try again, search on your phone, or type anyway?"
+            : tr.r==="mismatch"
             ? "The TV's search box shows “"+(tr.shown||"nothing")+"” instead of “"+plan.title+"”. Try again, search on your phone, or stop?"
             : "I can't see a search box on the TV, so I can't type into it."+(plan.app?" "+nm+" uses its own keyboard, which the TV can't type into for me.":"")+" I can open the search on your phone so you can cast it, switch to Samsung search, type anyway, or try again.";
-          st.res="fail"; st.why=tr.r==="mismatch"?"TV shows different text":"no search box reported"; renderSteps();
+          st.res="fail"; st.why=tr.r==="mismatch"?"TV shows different text":tr.r==="noack"?"TV didn't confirm the text":"no search box reported"; renderSteps();
           var ta=await ask(q,{phone:true,force:true});
           if(ta==="cancel"||ta==="no"){ cancelAll("OK, stopped."); return; }
           if(ta==="phone"){ openOnPhone(plan.app,plan.title); say("I opened “"+plan.title+"” on your phone. Tap the Cast button to play it on the TV."); setMode("idle"); hidePlanButtons(false); plan=null; return; }
@@ -962,7 +968,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
         st.res="you"; segStart=i+1;
       }
       else if(st.t==="nav"){
-        await navMode((plan.typed?"The TV confirmed the text. ":"")+st.q);
+        await navMode((plan.typed?"The TV confirmed it got the text. ":"")+st.q);
         if(cancelled) return;
       }
       i++;
@@ -1000,7 +1006,7 @@ if(typeof module!=="undefined") module.exports={hiNormalize:hiNormalize,toHindi:
     say("Enjoy!"); setMode("idle"); hidePlanButtons(false); r();
   }
   $("navDone").onclick=navFinish;
-  async function retype(){ if(!plan) return; if(IME.open){ var r=await typeVerified(plan.title); say(r.r==="ok"?"The TV shows “"+plan.title+"” now.":"The TV's search box still shows “"+(r.shown||"nothing")+"”."); } else { typeText(plan.title); say("Typed it again, but the TV isn't reporting a search box, so I can't check it."); } }
+  async function retype(){ if(!plan) return; if(IME.open){ var r=await typeVerified(plan.title); say(r.r==="ok"?"The TV took “"+plan.title+"” again.":r.r==="mismatch"?"The TV's search box shows “"+r.shown+"”.":"The TV didn't confirm the text."); } else { typeText(plan.title); say("Typed it again, but the TV isn't reporting a search box, so I can't check it."); } }
   $("retype").onclick=retype;
 
   /* ---------- utterance handling ---------- */
